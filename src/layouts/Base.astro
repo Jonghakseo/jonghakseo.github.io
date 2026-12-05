@@ -1,5 +1,7 @@
 ---
 import { ViewTransitions } from "astro:transitions";
+// Liquid Glass styles in the first paint, before the islands hydrate. Imported before the site CSS so it wins ties.
+import "glisse/styles.css";
 
 import type { SiteMeta } from "@/data/types";
 import BaseHead from "@/components/BaseHead";
@@ -40,6 +42,10 @@ const {
 	</head>
 	<body>
 		<ThemeProvider />
+		<div class="wallpaper" aria-hidden="true" transition:persist>
+			<img class="wallpaper-light" src="/wallpaper/light.webp" alt="" />
+			<img class="wallpaper-dark" src="/wallpaper/dark.webp" alt="" />
+		</div>
 		<SkipLink />
 		<Header />
 		<main id="main">

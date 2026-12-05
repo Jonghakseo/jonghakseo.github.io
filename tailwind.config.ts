@@ -28,6 +28,7 @@ export default {
 				accent: "hsl(var(--theme-accent) / <alpha-value>)",
 				"accent-2": "hsl(var(--theme-accent-2) / <alpha-value>)",
 				quote: "hsl(var(--theme-quote) / <alpha-value>)",
+				muted: "hsl(var(--theme-muted) / <alpha-value>)",
 			},
 			fontFamily: {
 				// Add any custom fonts here

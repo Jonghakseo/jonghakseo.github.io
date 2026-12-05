@@ -3,6 +3,7 @@ import { getCollection } from "astro:content";
 import PageLayout from "@/layouts/Base";
 import PostPreview from "@/components/blog/PostPreview";
 import SocialList from "@/components/SocialList";
+import GlassPanel from "@/glass/GlassPanel";
 import { sortMDByDate, getMainPosts } from "@/utils";
 
 const MAX_POSTS = 10;
@@ -46,48 +47,64 @@ const careers: Array<{ title: string; desc: string; href: string; type: "full" |
 
 <PageLayout meta={{ title: "Home" }}>
 	<section>
-		<h1 class="title mb-6">Jonghak Seo, a Engineer</h1>
-		<strong>I'm</strong> currently working at Seoul.
-		<div class="mb-4 pl-7">
-			interested in making something that can help people.
-			<br />
-			interested in learning new things.
-		</div>
-		<SocialList />
+		<GlassPanel client:load radius={32} className="hero-glass">
+			<div class="px-6 py-8 sm:px-10 sm:py-10">
+				<p class="mb-3 text-sm font-medium text-muted">Hello, I'm</p>
+				<h1 class="mb-5 text-3xl font-bold tracking-tight text-accent-2 sm:text-4xl">
+					Jonghak Seo, a Engineer
+				</h1>
+				<p class="leading-relaxed">
+					<strong>I'm</strong> currently working at Seoul.
+				</p>
+				<p class="mb-6 leading-relaxed text-muted">
+					interested in making something that can help people.
+					<br />
+					interested in learning new things.
+				</p>
+				<SocialList />
+			</div>
+		</GlassPanel>
 	</section>
-	<section aria-label="Blog post list" class="mt-16">
-		<h2 class="title mb-4 text-xl">Posts</h2>
-		<ul class="space-y-4 sm:space-y-2">
+	<section aria-label="Blog post list" class="mt-14">
+		<div class="mb-4 flex items-baseline justify-between px-1">
+			<h2 class="title text-xl">Posts</h2>
+			<a href="/posts/" class="text-sm font-medium text-muted hover:text-accent-2">View all →</a>
+		</div>
+		<ul class="flex flex-col gap-3">
 			{
 				allPostsByDate.map((p) => (
-					<li class="flex flex-col gap-x-2 sm:flex-row">
-						<PostPreview post={p} />
+					<li>
+						<PostPreview post={p} as="h3" />
 					</li>
 				))
 			}
 		</ul>
 	</section>
-	<section class="mt-16">
-		<h2 class="title mb-4 text-xl">Careers</h2>
-		<ul class="space-y-4 sm:space-y-2">
-			{
-				careers.map(({ href, title, desc, type }) => (
-					<li>
-						<a
-							href={href}
-							target="_blank"
-							rel="noopener noreferrer"
-							class="cactus-link inline-block"
-						>
-							{title}
-						</a>
-						{": "}
-						<p class="inline-block sm:mt-2">
-							[{type} time] {desc}
-						</p>
-					</li>
-				))
-			}
-		</ul>
+	<section class="mt-14">
+		<h2 class="title mb-4 px-1 text-xl">Careers</h2>
+		<GlassPanel radius={24} variant="regular">
+			<ul class="divide-y divide-black/5 dark:divide-white/10">
+				{
+					careers.map(({ href, title, desc, type }) => (
+						<li class="flex flex-col gap-0.5 px-5 py-3.5 sm:flex-row sm:items-baseline sm:gap-3 sm:px-6">
+							<a
+								href={href}
+								target="_blank"
+								rel="noopener noreferrer"
+								class="cactus-link inline-block shrink-0 font-semibold"
+							>
+								{title}
+							</a>
+							<p class="text-sm text-muted sm:text-base">
+								<span class="me-1.5 rounded-full bg-black/5 px-2 py-0.5 text-xs font-medium dark:bg-white/10">
+									{type} time
+								</span>
+								{desc}
+							</p>
+						</li>
+					))
+				}
+			</ul>
+		</GlassPanel>
 	</section>
 </PageLayout>

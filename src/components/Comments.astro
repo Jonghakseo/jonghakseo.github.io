@@ -1,30 +1,39 @@
 ---
-
+import GlassPanel from "./glass/GlassPanel";
 ---
 
 <script>
-	const initialIsDark = document.documentElement.classList.contains("dark");
-	document.addEventListener("theme-change", (e) => {
-		loadUtterancesScript(e.detail.theme === "dark");
-	});
-
-	loadUtterancesScript(initialIsDark);
-
+	// utterances renders its iframe where its script is put: inside #comments, on the comments glass.
 	function loadUtterancesScript(isDark: boolean) {
-		document.querySelector(".utterances")?.remove();
+		const host = document.getElementById("comments");
+		if (!host) return;
+		host.replaceChildren();
 
 		const script = document.createElement("script");
 		script.src = "https://utteranc.es/client.js";
 		script.async = true;
 		script.setAttribute("repo", "Jonghakseo/jonghakseo.github.io");
 		script.setAttribute("issue-term", "pathname");
-		script.setAttribute("theme", isDark ? "dark-blue" : "boxy-light");
+		script.setAttribute("theme", isDark ? "github-dark" : "github-light");
 		script.setAttribute("crossorigin", "anonymous");
 
-		document.body.appendChild(script);
+		host.appendChild(script);
 	}
+
+	document.addEventListener("theme-change", (e) => {
+		loadUtterancesScript((e as CustomEvent<{ theme: string }>).detail.theme === "dark");
+	});
+
+	// Runs on the first load and after every view transition.
+	document.addEventListener("astro:page-load", () => {
+		loadUtterancesScript(document.documentElement.classList.contains("dark"));
+	});
 </script>
 
-<div class="utterances">
-	<iframe class="utterances-frame" title="Comments"></iframe>
-</div>
+<section aria-label="Comments" class="mt-6">
+	<GlassPanel radius={28} variant="regular">
+		<div class="px-3 py-4 sm:px-8 sm:py-6">
+			<div id="comments" class="min-h-[12rem]"></div>
+		</div>
+	</GlassPanel>
+</section>

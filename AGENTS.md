@@ -4,7 +4,7 @@
 
 - 정적 블로그 프로젝트(Astro 4 기반)이며, `astro-theme-cactus` 템플릿을 커스터마이징해 사용.
 - 배포 도메인: `https://jonghakseo.github.io/` (`astro.config.ts`)
-- 핵심 스택: Astro + TypeScript + TailwindCSS + MD/MDX + Content Collections + Pagefind 검색.
+- 핵심 스택: Astro + TypeScript + TailwindCSS + MD/MDX + Content Collections + Pagefind 검색 + React(glisse Liquid Glass).
 
 ## 루트 구조
 
@@ -27,6 +27,7 @@
 - `src/components/`: UI 컴포넌트
   - 공통: `BaseHead`, `Header`, `Footer`, `ThemeToggle`, `Search`, `Paginator` 등
   - 블로그 전용: `components/blog/*` (Hero, TOC, PostPreview)
+  - Liquid Glass: `components/glass/*` — [glisse](https://github.com/0kzh/glisse) 기반 React 아일랜드(`GlassPanel`, `HeaderActions`, `ToTopButton`). 큰 패널은 `client:` 없이 정적 렌더, 헤더·카드처럼 작은 유리만 hydrate. 배경은 `public/wallpaper/*.webp`.
 - `src/content/`: 콘텐츠 컬렉션
   - `config.ts`: `post` 컬렉션 스키마(zod)
   - `post/`: 실제 게시글(md)

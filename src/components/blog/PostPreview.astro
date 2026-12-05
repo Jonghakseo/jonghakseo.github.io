@@ -2,6 +2,7 @@
 import type { CollectionEntry } from "astro:content";
 import type { HTMLTag, Polymorphic } from "astro/types";
 import FormattedDate from "../FormattedDate.astro";
+import GlassPanel from "../glass/GlassPanel";
 
 type Props<Tag extends HTMLTag> = Polymorphic<{ as: Tag }> & {
 	post: CollectionEntry<"post">;
@@ -12,10 +13,20 @@ const { post, as: Tag = "div", withDesc = false } = Astro.props;
 const postDate = post.data.updatedDate ?? post.data.publishDate;
 ---
 
-<FormattedDate date={postDate} class="min-w-[120px] text-gray-500" />
-<Tag>
-	<a href={`/posts/${post.slug}/`} class="cactus-link" rel="prefetch">
-		{post.data.title}
-	</a>
-</Tag>
-{withDesc && <q class="line-clamp-3 block italic">{post.data.description}</q>}
+<GlassPanel client:visible interactive radius={22} className="post-card">
+	<div class="flex flex-col gap-1 px-5 py-4 sm:px-6">
+		<FormattedDate date={postDate} class="text-xs font-medium tracking-wide text-muted" />
+		<Tag class="text-base font-semibold leading-snug text-accent-2 sm:text-[1.0625rem]">
+			<a href={`/posts/${post.slug}/`} class="post-card-link" rel="prefetch">
+				{post.data.title}
+			</a>
+		</Tag>
+		{
+			withDesc && post.data.description && (
+				<p class="mt-0.5 line-clamp-2 text-sm leading-relaxed text-muted">
+					{post.data.description}
+				</p>
+			)
+		}
+	</div>
+</GlassPanel>

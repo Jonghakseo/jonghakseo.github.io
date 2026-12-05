@@ -3,10 +3,13 @@
 	"compilerOptions": {
 		"baseUrl": ".",
 		"verbatimModuleSyntax": true,
+		"jsx": "react-jsx",
+		"jsxImportSource": "react",
 		"lib": ["dom", "dom.iterable", "esnext"],
 		"paths": {
 			"@/assets/*": ["src/assets/*"],
 			"@/components/*": ["src/components/*.astro"],
+			"@/glass/*": ["src/components/glass/*"],
 			"@/layouts/*": ["src/layouts/*.astro"],
 			"@/utils": ["src/utils/index.ts"],
 			"@/stores/*": ["src/stores/*"],

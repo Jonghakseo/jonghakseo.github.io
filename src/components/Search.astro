@@ -4,37 +4,13 @@
 import "@pagefind/default-ui/css/ui.css";
 ---
 
-<site-search id="search" class="ms-auto">
-	<button
-		data-open-modal
-		disabled
-		class="flex h-9 w-9 items-center justify-center rounded-md ring-zinc-400 transition-all hover:ring-2"
-	>
-		<svg
-			aria-label="search"
-			class="h-6 w-6"
-			xmlns="http://www.w3.org/2000/svg"
-			width="16"
-			height="16"
-			viewBox="0 0 24 24"
-			fill="none"
-			stroke="currentColor"
-			stroke-linecap="round"
-			stroke-linejoin="round"
-			stroke-width="1.5"
-		>
-			<path stroke="none" d="M0 0h24v24H0z"></path>
-			<path d="M3 10a7 7 0 1 0 14 0 7 7 0 1 0-14 0M21 21l-6-6"></path>
-		</svg>
-	</button>
+<site-search id="search">
 	<dialog
 		aria-label="search"
-		class="h-full max-h-full w-full max-w-full border border-zinc-400 bg-bgColor shadow backdrop:backdrop-blur sm:mx-auto sm:mb-auto sm:mt-16 sm:h-max sm:max-h-[calc(100%-8rem)] sm:min-h-[15rem] sm:w-5/6 sm:max-w-[48rem] sm:rounded-md"
+		class="search-dialog h-full max-h-full w-full max-w-full text-textColor sm:mx-auto sm:mb-auto sm:mt-24 sm:h-max sm:max-h-[calc(100%-10rem)] sm:min-h-[15rem] sm:w-5/6 sm:max-w-[48rem] sm:rounded-[28px]"
 	>
 		<div class="dialog-frame flex flex-col gap-4 p-6 pt-12 sm:pt-6">
-			<button
-				data-close-modal
-				class="ms-auto cursor-pointer rounded-md bg-zinc-200 p-2 font-semibold dark:bg-zinc-700"
+			<button data-close-modal class="glass-chip ms-auto cursor-pointer px-4 py-1.5 font-semibold"
 				>Close</button
 			>
 			{
@@ -59,7 +35,6 @@ import "@pagefind/default-ui/css/ui.css";
 	class SiteSearch extends HTMLElement {
 		constructor() {
 			super();
-			const openBtn = this.querySelector<HTMLButtonElement>("button[data-open-modal]")!;
 			const closeBtn = this.querySelector<HTMLButtonElement>("button[data-close-modal]")!;
 			const dialog = this.querySelector("dialog")!;
 			const dialogFrame = this.querySelector(".dialog-frame")!;
@@ -73,11 +48,13 @@ import "@pagefind/default-ui/css/ui.css";
 					closeModal();
 			};
 
-			const openModal = (event?: MouseEvent) => {
+			const openModal = () => {
+				// An instance left behind by a page swap has no dialog in the document to open.
+				if (!this.isConnected || dialog.open) return;
 				dialog.showModal();
 				this.querySelector("input")?.focus();
-				event?.stopPropagation();
-				window.addEventListener("click", onWindowClick);
+				// Wait for the opening click to finish before listening for outside clicks.
+				setTimeout(() => window.addEventListener("click", onWindowClick));
 			};
 
 			const closeModal = () => {
@@ -87,8 +64,8 @@ import "@pagefind/default-ui/css/ui.css";
 				}
 			};
 
-			openBtn.addEventListener("click", openModal);
-			openBtn.disabled = false;
+			// Fired by the search button in the header (src/components/glass/HeaderActions.tsx)
+			document.addEventListener("open-search", openModal);
 			closeBtn.addEventListener("click", closeModal);
 
 			// Listen for `/` keyboard shortcut
@@ -194,8 +171,9 @@ import "@pagefind/default-ui/css/ui.css";
 	#cactus__search {
 		--pagefind-ui-primary: theme("colors.accent");
 		--pagefind-ui-text: theme("colors.textColor");
-		--pagefind-ui-background: theme("colors.bgColor");
-		--pagefind-ui-border: theme("colors.zinc.400");
+		--pagefind-ui-background: transparent;
+		--pagefind-ui-border: rgb(127 127 127 / 0.35);
 		--pagefind-ui-border-width: 1px;
+		--pagefind-ui-border-radius: 16px;
 	}
 </style>
