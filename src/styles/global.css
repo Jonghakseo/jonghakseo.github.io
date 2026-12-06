@@ -197,3 +197,23 @@
 		border-radius: 10px;
 	}
 }
+
+@layer components {
+	/* The header is the one glass that bends the live page (see Base.astro): thin and strongly bent,
+	   so what scrolls under it shows through. Its labels get a soft halo to stay legible over text. */
+	.lg-glass.glass-header {
+		--lg-glass-bend: 7;
+		--lg-glass-dispersion: 1.6;
+		--lg-blur: 2px;
+		--lg-glass: rgb(255 255 255 / 0.32);
+	}
+	:root.dark .lg-glass.glass-header {
+		--lg-glass: rgb(30 30 34 / 0.38);
+	}
+	.glass-header :is(a, span) {
+		text-shadow: 0 0 10px rgb(255 255 255 / 0.85);
+	}
+	:root.dark .glass-header :is(a, span) {
+		text-shadow: 0 0 10px rgb(0 0 0 / 0.7);
+	}
+}
