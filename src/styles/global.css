@@ -77,6 +77,17 @@
 		height: 100%;
 		object-fit: cover;
 	}
+	/* Fine grain over the scaled-up colour fields: dithers away banding and gives a paper-like finish. */
+	.wallpaper::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		background: url("/wallpaper/grain.png") repeat;
+		background-size: 128px 128px;
+	}
+	:root.dark .wallpaper::after {
+		opacity: 0.8;
+	}
 	.wallpaper .wallpaper-dark,
 	:root.dark .wallpaper .wallpaper-light {
 		display: none;
