@@ -44,13 +44,13 @@
 ## 빌드/개발 커맨드
 
 - `pnpm dev`: 로컬 개발 서버
-- `pnpm lint`: ESLint 검사
+- `pnpm lint`: Oxlint 검사(`.oxlintrc.json`)
 - `pnpm check`: Astro 및 TypeScript 타입 검사
 - `pnpm test`: 임시 글로 언어·게시일·수정일 메타를 렌더링해 검사하고 임시 글과 서버를 정리
 - `pnpm build`: 프로덕션 빌드
 - `pnpm postbuild`: Pagefind 인덱싱(`dist` 대상)
 - `pnpm preview`: 빌드 결과 미리보기
-- `pnpm format`: Prettier 포맷
+- `pnpm format`: Oxfmt 포맷(`.oxfmtrc.json`, `src/content`는 제외). `pnpm format:check`는 검사만 하며 CI에서 실행
 
 ## 동작 포인트(변경 시 자주 보는 곳)
 

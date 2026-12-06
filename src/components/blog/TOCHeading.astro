@@ -15,20 +15,20 @@ const isTop = depth <= 2;
 <li class={isTop ? "mt-3 first:mt-0" : "mt-1.5"}>
 	<a
 		class:list={[
-			"block line-clamp-2 leading-snug transition-colors hover:text-accent",
+			"line-clamp-2 block leading-snug transition-colors hover:text-accent",
 			isTop ? "text-[0.8125rem] font-medium text-textColor" : "text-xs text-muted",
 			depth >= 4 && "text-[0.6875rem]",
 		]}
 		href={`#${slug}`}
-		aria-label={`Scroll to section: ${text}`}>{text}</a
+		aria-label={`Scroll to section: ${text}`}
 	>
-	{
-		!!subheadings.length && (
-			<ul class="ms-0.5 mt-1.5 border-s border-textColor/15 ps-3">
-				{subheadings.map((subheading) => (
-					<Astro.self heading={subheading} />
-				))}
-			</ul>
-		)
-	}
+		{text}
+	</a>
+	{!!subheadings.length && (
+		<ul class="ms-0.5 mt-1.5 border-s border-textColor/15 ps-3">
+			{subheadings.map((subheading) => (
+				<Astro.self heading={subheading} />
+			))}
+		</ul>
+	)}
 </li>

@@ -10,23 +10,21 @@ import "@pagefind/default-ui/css/ui.css";
 		class="search-dialog h-full max-h-full w-full max-w-full text-textColor sm:mx-auto sm:mb-auto sm:mt-24 sm:h-max sm:max-h-[calc(100%-10rem)] sm:min-h-[15rem] sm:w-5/6 sm:max-w-[48rem] sm:rounded-[28px]"
 	>
 		<div class="dialog-frame flex flex-col gap-4 p-6 pt-12 sm:pt-6">
-			<button data-close-modal class="glass-chip ms-auto cursor-pointer px-4 py-1.5 font-semibold"
-				>Close</button
-			>
-			{
-				import.meta.env.DEV ? (
-					<div class="mx-auto text-center">
-						<p>
-							Search is only available in production builds. <br />
-							Try building and previewing the site to test it out locally.
-						</p>
-					</div>
-				) : (
-					<div class="search-container">
-						<div id="cactus__search" />
-					</div>
-				)
-			}
+			<button data-close-modal class="glass-chip ms-auto cursor-pointer px-4 py-1.5 font-semibold">
+				Close
+			</button>
+			{import.meta.env.DEV ? (
+				<div class="mx-auto text-center">
+					<p>
+						Search is only available in production builds. <br />
+						Try building and previewing the site to test it out locally.
+					</p>
+				</div>
+			) : (
+				<div class="search-container">
+					<div id="cactus__search" />
+				</div>
+			)}
 		</div>
 	</dialog>
 </site-search>

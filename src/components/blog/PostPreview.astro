@@ -21,12 +21,8 @@ const postDate = post.data.updatedDate ?? post.data.publishDate;
 				{post.data.title}
 			</a>
 		</Tag>
-		{
-			withDesc && post.data.description && (
-				<p class="mt-0.5 line-clamp-2 text-sm leading-relaxed text-muted">
-					{post.data.description}
-				</p>
-			)
-		}
+		{withDesc && post.data.description && (
+			<p class="mt-0.5 line-clamp-2 text-sm leading-relaxed text-muted">{post.data.description}</p>
+		)}
 	</div>
 </GlassPanel>

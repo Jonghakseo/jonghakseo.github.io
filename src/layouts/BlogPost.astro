@@ -298,22 +298,22 @@ const targetLang = lang === "ko" ? "en" : "ko";
 		<article class="min-w-0 flex-grow break-words" data-pagefind-body>
 			<GlassPanel radius={32} variant="regular" className="article-glass">
 				<div class="mx-auto max-w-[50rem] px-5 py-8 sm:px-10 sm:py-12">
-					<div id="blog-hero"><BlogHero content={post} /></div>
-					{
-						hasTranslation && (
-							<div class="mt-6 flex justify-end">
-								<button
-									id="lang-toggle-btn"
-									data-target-lang={targetLang}
-									data-current-lang={lang}
-									data-translation-slug={translationSlug}
-									class="glass-chip px-4 py-1.5 font-medium"
-								>
-									{targetLang === "ko" ? "🇰🇷 한국어로 보기" : "🇺🇸 Read in English"}
-								</button>
-							</div>
-						)
-					}
+					<div id="blog-hero">
+						<BlogHero content={post} />
+					</div>
+					{hasTranslation && (
+						<div class="mt-6 flex justify-end">
+							<button
+								id="lang-toggle-btn"
+								data-target-lang={targetLang}
+								data-current-lang={lang}
+								data-translation-slug={translationSlug}
+								class="glass-chip px-4 py-1.5 font-medium"
+							>
+								{targetLang === "ko" ? "🇰🇷 한국어로 보기" : "🇺🇸 Read in English"}
+							</button>
+						</div>
+					)}
 					<div
 						id="post-content"
 						class="prose-m prose prose-cactus mt-10 max-w-none prose-headings:font-semibold prose-headings:text-accent-2 prose-headings:before:absolute prose-headings:before:-ms-4 prose-headings:before:text-accent prose-headings:before:content-['#'] prose-th:before:content-none"

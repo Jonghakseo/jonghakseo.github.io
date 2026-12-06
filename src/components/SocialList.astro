@@ -31,23 +31,21 @@ const socialLinks = [
 <div class="flex flex-wrap items-center gap-x-2">
 	<p class="text-sm leading-none text-muted">Find me on</p>
 	<ul class="flex items-center">
-		{
-			socialLinks.map(({ link, name, friendlyName, size }) => {
-				const isEmail = name.includes("email") || friendlyName.toLowerCase().includes("email");
-				return (
-					<li class="flex">
-						<a
-							class="flex h-9 w-9 items-center justify-center rounded-full transition-colors sm:hover:bg-white/10 sm:hover:text-link"
-							href={link}
-							target="_blank"
-							rel={`noopener noreferrer me ${isEmail ? "authn" : ""}`}
-						>
-							<Icon class={size} name={name} aria-hidden="true" focusable="false" />
-							<span class="sr-only">{friendlyName}</span>
-						</a>
-					</li>
-				);
-			})
-		}
+		{socialLinks.map(({ link, name, friendlyName, size }) => {
+			const isEmail = name.includes("email") || friendlyName.toLowerCase().includes("email");
+			return (
+				<li class="flex">
+					<a
+						class="flex h-9 w-9 items-center justify-center rounded-full transition-colors sm:hover:bg-white/10 sm:hover:text-link"
+						href={link}
+						target="_blank"
+						rel={`noopener noreferrer me ${isEmail ? "authn" : ""}`}
+					>
+						<Icon class={size} name={name} aria-hidden="true" focusable="false" />
+						<span class="sr-only">{friendlyName}</span>
+					</a>
+				</li>
+			);
+		})}
 	</ul>
 </div>

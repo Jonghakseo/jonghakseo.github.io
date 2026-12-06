@@ -15,7 +15,7 @@ function diveChildren(item: TocItem, depth: number): Array<TocItem> {
 
 export function generateToc(headings: ReadonlyArray<MarkdownHeading>) {
 	// this ignores/filters out h1 element(s)
-	const bodyHeadings = [...headings.filter(({ depth }) => depth > 1)];
+	const bodyHeadings = headings.filter(({ depth }) => depth > 1);
 	const toc: Array<TocItem> = [];
 
 	bodyHeadings.forEach((h) => {

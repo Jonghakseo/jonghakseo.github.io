@@ -22,9 +22,7 @@ const featuredDate = featured
 <PageLayout meta={{ title: "Home" }}>
 	<section>
 		<GlassPanel client:load radius={32} className="hero-glass">
-			<div
-				class="flex flex-col gap-5 px-6 py-7 sm:flex-row sm:items-center sm:gap-7 sm:px-10 sm:py-8"
-			>
+			<div class="flex flex-col gap-5 px-6 py-7 sm:flex-row sm:items-center sm:gap-7 sm:px-10 sm:py-8">
 				<Image
 					src={meImg}
 					alt="Jonghak Seo's photo"
@@ -43,57 +41,55 @@ const featuredDate = featured
 					</p>
 					<div class="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1">
 						<SocialList />
-						<a href="/about/" class="text-sm font-medium text-accent-2 hover:text-accent"
-							>More about me →</a
-						>
+						<a href="/about/" class="text-sm font-medium text-accent-2 hover:text-accent">
+							More about me →
+						</a>
 					</div>
 				</div>
 			</div>
 		</GlassPanel>
 	</section>
 
-	{
-		featured && (
-			<section aria-label="Latest post" class="mt-12">
-				<h2 class="title mb-3 px-1 text-xl">Latest</h2>
-				<GlassPanel client:visible interactive radius={28} className="post-card">
-					<article class="flex flex-col gap-3 px-6 py-6 sm:px-8 sm:py-7">
-						<FormattedDate
-							date={featuredDate!}
-							class="text-xs font-medium tracking-wide text-muted"
-						/>
-						<h3 class="text-xl font-bold leading-snug text-accent-2 sm:text-2xl">
-							<a href={`/posts/${featured.slug}/`} class="post-card-link" rel="prefetch">
-								{featured.data.title}
-							</a>
-						</h3>
-						<p class="leading-relaxed text-muted">{featured.data.description}</p>
-						{featured.data.tags.length > 0 && (
-							<ul class="flex flex-wrap gap-1.5">
-								{featured.data.tags.map((tag) => (
-									<li class="home-chip">#{tag}</li>
-								))}
-							</ul>
-						)}
-					</article>
-				</GlassPanel>
-			</section>
-		)
-	}
+	{featured && (
+		<section aria-label="Latest post" class="mt-12">
+			<h2 class="title mb-3 px-1 text-xl">Latest</h2>
+			<GlassPanel client:visible interactive radius={28} className="post-card">
+				<article class="flex flex-col gap-3 px-6 py-6 sm:px-8 sm:py-7">
+					<FormattedDate
+						date={featuredDate!}
+						class="text-xs font-medium tracking-wide text-muted"
+					/>
+					<h3 class="text-xl font-bold leading-snug text-accent-2 sm:text-2xl">
+						<a href={`/posts/${featured.slug}/`} class="post-card-link" rel="prefetch">
+							{featured.data.title}
+						</a>
+					</h3>
+					<p class="leading-relaxed text-muted">{featured.data.description}</p>
+					{featured.data.tags.length > 0 && (
+						<ul class="flex flex-wrap gap-1.5">
+							{featured.data.tags.map((tag) => (
+								<li class="home-chip">#{tag}</li>
+							))}
+						</ul>
+					)}
+				</article>
+			</GlassPanel>
+		</section>
+	)}
 
 	<section aria-label="Recent posts" class="mt-12">
 		<div class="mb-3 flex items-baseline justify-between px-1">
 			<h2 class="title text-xl">Recent posts</h2>
-			<a href="/posts/" class="text-sm font-medium text-muted hover:text-accent-2">View all →</a>
+			<a href="/posts/" class="text-sm font-medium text-muted hover:text-accent-2">
+				View all →
+			</a>
 		</div>
 		<ul class="grid gap-3 sm:grid-cols-2">
-			{
-				recentPosts.map((p) => (
-					<li class="flex [&>*]:w-full">
-						<PostPreview post={p} as="h3" withDesc />
-					</li>
-				))
-			}
+			{recentPosts.map((p) => (
+				<li class="flex [&>*]:w-full">
+					<PostPreview post={p} as="h3" withDesc />
+				</li>
+			))}
 		</ul>
 	</section>
 </PageLayout>

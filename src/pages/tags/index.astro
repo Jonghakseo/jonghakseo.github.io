@@ -16,22 +16,20 @@ const meta = {
 <PageLayout meta={meta}>
 	<h1 class="title mb-6 px-1 text-3xl font-bold tracking-tight">Tags</h1>
 	<ul class="flex flex-wrap gap-2.5">
-		{
-			allTags.map(([tag, val]) => (
-				<li>
-					<a
-						class="glass-chip gap-2 px-3.5 py-1.5"
-						href={`/tags/${tag}/`}
-						title={`View posts with the tag: ${tag}`}
-						rel="prefetch"
-					>
-						<span>&#35;{tag}</span>
-						<span class="text-xs text-muted">
-							{val} Post{val > 1 && "s"}
-						</span>
-					</a>
-				</li>
-			))
-		}
+		{allTags.map(([tag, val]) => (
+			<li>
+				<a
+					class="glass-chip gap-2 px-3.5 py-1.5"
+					href={`/tags/${tag}/`}
+					title={`View posts with the tag: ${tag}`}
+					rel="prefetch"
+				>
+					<span>&#35;{tag}</span>
+					<span class="text-xs text-muted">
+						{val} Post{val > 1 && "s"}
+					</span>
+				</a>
+			</li>
+		))}
 	</ul>
 </PageLayout>

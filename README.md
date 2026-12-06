@@ -23,10 +23,10 @@
 | `pnpm build`     | `./dist`로 프로덕션 빌드                  |
 | `pnpm postbuild` | Pagefind 검색 인덱스 생성 (build 후 자동) |
 | `pnpm preview`   | 빌드 결과 로컬 미리보기                   |
-| `pnpm lint`      | ESLint 검사                               |
+| `pnpm lint`      | Oxlint 검사                               |
 | `pnpm check`     | Astro 및 TypeScript 타입 검사             |
 | `pnpm test`      | 글 언어·게시일·수정일 메타 렌더링 검사    |
-| `pnpm format`    | Prettier 포맷                             |
+| `pnpm format`    | Oxfmt 포맷 (`format:check`는 검사만)      |
 
 ## Structure
 

@@ -110,9 +110,7 @@ const openSource = [
 
 	<!-- Profile -->
 	<GlassPanel radius={32} variant="regular">
-		<div
-			class="flex flex-col items-center gap-6 px-6 py-8 text-center sm:flex-row sm:items-center sm:gap-8 sm:px-10 sm:text-start"
-		>
+		<div class="flex flex-col items-center gap-6 px-6 py-8 text-center sm:flex-row sm:items-center sm:gap-8 sm:px-10 sm:text-start">
 			<Image
 				src={meImg}
 				alt="Jonghak Seo's photo"
@@ -137,16 +135,20 @@ const openSource = [
 							target="_blank"
 							rel="noopener noreferrer"
 							class="resume-link"
-							aria-label="Resume in English (PDF)">EN</a
+							aria-label="Resume in English (PDF)"
 						>
+							EN
+						</a>
 						<a
 							href="/resume/jonghakseo-resume-ko.pdf"
 							target="_blank"
 							rel="noopener noreferrer"
 							class="resume-link"
 							lang="ko"
-							aria-label="이력서 한국어 (PDF)">한국어</a
+							aria-label="이력서 한국어 (PDF)"
 						>
+							한국어
+						</a>
 					</div>
 				</div>
 				<div class="flex justify-center text-sm sm:justify-start">
@@ -183,40 +185,38 @@ const openSource = [
 		<h2 class="title mb-3 px-1 text-xl">Experience</h2>
 		<GlassPanel radius={28} variant="regular">
 			<div class="flex flex-col gap-8 px-6 py-6 sm:px-10 sm:py-8">
-				{
-					experience.map(({ company, href, note, roles }) => (
-						<div>
-							<p class="mb-3 flex items-baseline gap-2">
-								{href ? (
-									<a
-										href={href}
-										target="_blank"
-										rel="noopener noreferrer"
-										class="text-lg font-bold text-accent-2"
-									>
-										{company}
-									</a>
-								) : (
-									<span class="text-lg font-bold text-accent-2">{company}</span>
-								)}
-								{note && <span class="text-xs font-medium text-muted">{note}</span>}
-							</p>
-							<ol class="timeline">
-								{roles.map(({ title, period, desc }) => (
-									<li class="timeline-item">
-										<div class="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
-											<strong class="font-semibold">{title}</strong>
-											<span class="tabular-nums shrink-0 text-xs font-medium text-muted">
-												{period}
-											</span>
-										</div>
-										<p class="mt-1 text-sm leading-relaxed text-muted">{desc}</p>
-									</li>
-								))}
-							</ol>
-						</div>
-					))
-				}
+				{experience.map(({ company, href, note, roles }) => (
+					<div>
+						<p class="mb-3 flex items-baseline gap-2">
+							{href ? (
+								<a
+									href={href}
+									target="_blank"
+									rel="noopener noreferrer"
+									class="text-lg font-bold text-accent-2"
+								>
+									{company}
+								</a>
+							) : (
+								<span class="text-lg font-bold text-accent-2">{company}</span>
+							)}
+							{note && <span class="text-xs font-medium text-muted">{note}</span>}
+						</p>
+						<ol class="timeline">
+							{roles.map(({ title, period, desc }) => (
+								<li class="timeline-item">
+									<div class="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
+										<strong class="font-semibold">{title}</strong>
+										<span class="tabular-nums shrink-0 text-xs font-medium text-muted">
+											{period}
+										</span>
+									</div>
+									<p class="mt-1 text-sm leading-relaxed text-muted">{desc}</p>
+								</li>
+							))}
+						</ol>
+					</div>
+				))}
 			</div>
 		</GlassPanel>
 	</section>
@@ -225,19 +225,17 @@ const openSource = [
 	<section class="mt-10">
 		<h2 class="title mb-3 px-1 text-xl">Selected Work</h2>
 		<ul class="grid gap-4 sm:grid-cols-2">
-			{
-				selectedWork.map(({ title, badge, desc }) => (
-					<li class="flex">
-						<GlassPanel radius={22} variant="regular" className="w-full">
-							<div class="flex h-full flex-col gap-2 px-5 py-5">
-								<span class="about-badge">{badge}</span>
-								<strong class="font-semibold text-accent-2">{title}</strong>
-								<p class="text-sm leading-relaxed text-muted">{desc}</p>
-							</div>
-						</GlassPanel>
-					</li>
-				))
-			}
+			{selectedWork.map(({ title, badge, desc }) => (
+				<li class="flex">
+					<GlassPanel radius={22} variant="regular" className="w-full">
+						<div class="flex h-full flex-col gap-2 px-5 py-5">
+							<span class="about-badge">{badge}</span>
+							<strong class="font-semibold text-accent-2">{title}</strong>
+							<p class="text-sm leading-relaxed text-muted">{desc}</p>
+						</div>
+					</GlassPanel>
+				</li>
+			))}
 		</ul>
 	</section>
 
@@ -245,26 +243,24 @@ const openSource = [
 	<section class="mt-10">
 		<h2 class="title mb-3 px-1 text-xl">Open Source & Side Projects</h2>
 		<ul class="grid gap-4 sm:grid-cols-2">
-			{
-				openSource.map(({ title, href, badge, desc }) => (
-					<li class="flex">
-						<GlassPanel client:visible interactive radius={22} className="post-card w-full">
-							<div class="flex h-full flex-col gap-2 px-5 py-5">
-								<span class="about-badge">{badge}</span>
-								<a
-									href={href}
-									target="_blank"
-									rel="noopener noreferrer"
-									class="post-card-link break-words font-semibold text-accent-2"
-								>
-									{title} ↗
-								</a>
-								<p class="text-sm leading-relaxed text-muted">{desc}</p>
-							</div>
-						</GlassPanel>
-					</li>
-				))
-			}
+			{openSource.map(({ title, href, badge, desc }) => (
+				<li class="flex">
+					<GlassPanel client:visible interactive radius={22} className="post-card w-full">
+						<div class="flex h-full flex-col gap-2 px-5 py-5">
+							<span class="about-badge">{badge}</span>
+							<a
+								href={href}
+								target="_blank"
+								rel="noopener noreferrer"
+								class="post-card-link break-words font-semibold text-accent-2"
+							>
+								{title} ↗
+							</a>
+							<p class="text-sm leading-relaxed text-muted">{desc}</p>
+						</div>
+					</GlassPanel>
+				</li>
+			))}
 		</ul>
 	</section>
 </PageLayout>
