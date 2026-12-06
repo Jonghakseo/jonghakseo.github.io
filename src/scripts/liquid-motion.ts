@@ -1,11 +1,11 @@
 /**
  * The motion of the site's Liquid Glass: glass that answers a press like gel, light that follows
- * the pointer, a header that condenses as the page scrolls, a lens that slides between the header's
- * links, and a post card that becomes its article's heading.
+ * the pointer, a header that condenses as the page scrolls, and a post card that becomes its
+ * article's heading. (The header's tab bar, with its lens, is glisse's: see HeaderNav.tsx.)
  *
- * Everything here animates `scale`, `translate` or `clip-path` only, so nothing lays the page out
- * again. One animation frame loop drives every spring and stops when they are all at rest; a spring
- * that needs no pointer is left to CSS (see global.css), which runs it off this thread.
+ * Whatever can be is left to CSS (see global.css), which runs it off this thread: a press and its
+ * release, the header's spring. Script drives a spring only for a mouse's drag, on `scale` and
+ * `translate`, in one animation frame loop that stops when every spring is at rest.
  * With `prefers-reduced-motion`, glass keeps its light and colour changes and stops moving.
  *
  * Loaded once from Base.astro. The listeners are on the document, so they outlive page swaps.
@@ -134,13 +134,22 @@ document.addEventListener(
 
 // ───────────── Jelly press ─────────────
 
-/** How glass answers a press: [stiffness, damping] while held and once let go, and how far it gives, in px. */
-const MOUSE = { grow: 10, press: [420, 24], release: [260, 13] } as const;
-const TOUCH = { grow: 14, press: [480, 24], release: [240, 11] } as const;
-/** How far a drag stretches the glass along its way, pulls it after the pointer, and how far it wobbles when let go, in px. */
+// A press and its release are CSS (see "Jelly" in global.css): the script only says when, and how
+// far this piece of glass gives for its size. So a tap, which is all a finger does to a card before
+// the page takes the gesture for a scroll, runs on the compositor, at the screen's own rate where
+// script is held to 60 frames a second. The springs below take over only when a mouse drags the
+// glass, to stretch it after the pointer.
+
+/** How far glass gives under a press, and how far it wobbles when let go, in px. */
+const GROW = { mouse: 10, touch: 14 } as const;
+const WOBBLE = 4;
+/** How far a drag stretches the glass along its way and pulls it after the pointer, in px, and the drag that starts it. */
 const STRETCH = 10;
 const PULL = 8;
-const WOBBLE = 4;
+const DRAG = 4;
+/** The springs of a drag, [stiffness, damping]: while held, and once let go. */
+const HOLD = [420, 24] as const;
+const LET_GO = [260, 13] as const;
 
 interface Jelly {
 	body: Body;
@@ -175,6 +184,8 @@ function jellyOf(el: HTMLElement): Jelly {
 				el.style.removeProperty("scale");
 				el.style.removeProperty("translate");
 				el.style.removeProperty("will-change");
+				el.style.removeProperty("--jelly-grow");
+				delete el.dataset.dragging;
 			},
 		},
 	};
@@ -193,6 +204,47 @@ function shape(
 	wake(jelly.body);
 }
 
+/** The glass's scale as it is drawn now, mid-transition or not. */
+function scaleNow(el: HTMLElement): [number, number] {
+	const [x = "1", y = x] = getComputedStyle(el).scale.split(" ");
+	const sx = Number.parseFloat(x);
+	const sy = Number.parseFloat(y);
+	return [Number.isFinite(sx) ? sx : 1, Number.isFinite(sy) ? sy : 1];
+}
+
+/** Presses the glass: CSS grows it by `--jelly-grow`, a share of its longer side. */
+function hold(el: HTMLElement, width: number, height: number, grow: number) {
+	delete el.dataset.released;
+	el.style.setProperty("--jelly-grow", `${round(grow / Math.max(width, height), 4)}`);
+	el.dataset.pressed = "";
+}
+
+/** Lets the glass go: CSS plays the wobble from the size it has reached, across its two axes. */
+function letGo(el: HTMLElement, width: number, height: number) {
+	if (!("pressed" in el.dataset)) return;
+	if (reducedMotion.matches) {
+		delete el.dataset.pressed;
+		el.style.removeProperty("--jelly-grow");
+		return;
+	}
+	// Read before the press is taken off: after it, the glass is already on its way back.
+	const from = scaleNow(el)[0] - 1;
+	delete el.dataset.pressed;
+	el.style.setProperty("--jelly-from", `${round(from, 4)}`);
+	el.style.setProperty("--jelly-wx", `${round(WOBBLE / width, 4)}`);
+	el.style.setProperty("--jelly-wy", `${round(WOBBLE / height, 4)}`);
+	el.dataset.released = "";
+}
+
+document.addEventListener("animationend", (event) => {
+	if (event.animationName !== "jelly-release") return;
+	const el = event.target as HTMLElement;
+	delete el.dataset.released;
+	for (const name of ["--jelly-grow", "--jelly-from", "--jelly-wx", "--jelly-wy"]) {
+		el.style.removeProperty(name);
+	}
+});
+
 interface Press {
 	id: number;
 	el: HTMLElement;
@@ -200,61 +252,64 @@ interface Press {
 	y: number;
 	width: number;
 	height: number;
-	feel: typeof MOUSE | typeof TOUCH;
+	mouse: boolean;
+	/** Whether the springs have taken the glass over from CSS, to follow a drag. */
+	dragging: boolean;
 }
 
 let press: Press | null = null;
 
 function follow(event: PointerEvent) {
 	if (!press || event.pointerId !== press.id) return;
-	const { el, width, height, feel } = press;
+	const { el, width, height } = press;
 	light(el, event.clientX, event.clientY);
-	if (reducedMotion.matches) return;
-	const grown = 1 + feel.grow / Math.max(width, height);
+	if (!press.mouse || reducedMotion.matches) return;
 	const dx = event.clientX - press.x;
 	const dy = event.clientY - press.y;
 	const length = Math.hypot(dx, dy);
-	if (!length) return shape(jellyOf(el), [grown, grown, 0, 0], feel.press);
+	if (!press.dragging && length < DRAG) return;
+	const jelly = jellyOf(el);
+	if (!press.dragging) {
+		// The springs start from where the CSS press has brought the glass, so nothing jumps.
+		press.dragging = true;
+		[jelly.sx.value, jelly.sy.value] = scaleNow(el);
+		jelly.sx.velocity = jelly.sy.velocity = 0;
+		el.dataset.dragging = "";
+		el.style.willChange = "scale, translate";
+	}
+	const grown = 1 + GROW.mouse / Math.max(width, height);
+	if (!length) return shape(jelly, [grown, grown, 0, 0], HOLD);
 	// A rubber band: the further the drag, the less each pixel of it gives.
 	const rubber = 1 - 1 / (1 + length / 160);
 	const along = (dx / length) ** 2;
 	const across = 1 - along;
 	shape(
-		jellyOf(el),
+		jelly,
 		[
 			grown * (1 + ((along - across / 2) * STRETCH * rubber) / width),
 			grown * (1 + ((across - along / 2) * STRETCH * rubber) / height),
 			(dx / length) * PULL * rubber,
 			(dy / length) * PULL * rubber,
 		],
-		feel.press,
+		HOLD,
 	);
-}
-
-/** Lets the glass go: back to its shape, with a wobble across its two axes. */
-function release(
-	el: HTMLElement,
-	width: number,
-	height: number,
-	feel: typeof MOUSE | typeof TOUCH,
-) {
-	delete el.dataset.pressed;
-	if (reducedMotion.matches) return;
-	const jelly = jellyOf(el);
-	const speed = Math.sqrt(feel.release[0]);
-	jelly.sx.velocity -= (WOBBLE / width) * speed;
-	jelly.sy.velocity += (WOBBLE / height) * speed;
-	shape(jelly, [1, 1, 0, 0], feel.release);
 }
 
 function end(event?: PointerEvent) {
 	if (!press || (event && event.pointerId !== press.id)) return;
-	const { el, width, height, feel } = press;
+	const { el, width, height, dragging } = press;
 	press = null;
 	window.removeEventListener("pointermove", follow);
 	window.removeEventListener("pointerup", end);
 	window.removeEventListener("pointercancel", end);
-	release(el, width, height, feel);
+	if (!dragging) return letGo(el, width, height);
+	// A drag's springs bring the glass back themselves, with the same wobble.
+	delete el.dataset.pressed;
+	const jelly = jellyOf(el);
+	const speed = Math.sqrt(LET_GO[0]);
+	jelly.sx.velocity -= (WOBBLE / width) * speed;
+	jelly.sy.velocity += (WOBBLE / height) * speed;
+	shape(jelly, [1, 1, 0, 0], LET_GO);
 }
 
 document.addEventListener(
@@ -262,7 +317,8 @@ document.addEventListener(
 	(event) => {
 		if (press || !event.isPrimary || event.button !== 0) return;
 		const el = (event.target as Element | null)?.closest?.<HTMLElement>("[data-jelly]");
-		if (!el || !el.offsetWidth || !el.offsetHeight) return;
+		if (!el || !el.offsetWidth || !el.offsetHeight || "dragging" in el.dataset) return;
+		const mouse = event.pointerType === "mouse";
 		press = {
 			id: event.pointerId,
 			el,
@@ -270,14 +326,14 @@ document.addEventListener(
 			y: event.clientY,
 			width: el.offsetWidth,
 			height: el.offsetHeight,
-			feel: event.pointerType === "mouse" ? MOUSE : TOUCH,
+			mouse,
+			dragging: false,
 		};
-		el.dataset.pressed = "";
-		if (!reducedMotion.matches) el.style.willChange = "scale, translate";
+		light(el, event.clientX, event.clientY);
+		hold(el, press.width, press.height, mouse ? GROW.mouse : GROW.touch);
 		window.addEventListener("pointermove", follow, { passive: true });
 		window.addEventListener("pointerup", end);
 		window.addEventListener("pointercancel", end);
-		follow(event);
 	},
 	{ passive: true },
 );
@@ -291,16 +347,13 @@ document.addEventListener("keydown", (event) => {
 	if (event.key !== "Enter") return;
 	const at = (event.target as Element | null)?.closest?.("a[href], button");
 	const el = at?.closest<HTMLElement>("[data-jelly]");
-	if (!el || !el.offsetWidth || !el.offsetHeight || "pressed" in el.dataset) return;
+	if (!el || !el.offsetWidth || !el.offsetHeight) return;
+	if ("pressed" in el.dataset || "dragging" in el.dataset) return;
 	const [width, height] = [el.offsetWidth, el.offsetHeight];
 	el.style.setProperty("--lg-x", "50%");
 	el.style.setProperty("--lg-y", "50%");
-	el.dataset.pressed = "";
-	if (!reducedMotion.matches) {
-		const grown = 1 + MOUSE.grow / Math.max(width, height);
-		shape(jellyOf(el), [grown, grown, 0, 0], MOUSE.press);
-	}
-	setTimeout(() => release(el, width, height, MOUSE), HELD);
+	hold(el, width, height, GROW.mouse);
+	setTimeout(() => letGo(el, width, height), HELD);
 });
 
 // ───────────── Header: condenses going down the page ─────────────
@@ -345,65 +398,6 @@ function settleHeader() {
 	scrolledTo = window.scrollY;
 	travelled = 0;
 	if (scrolledTo <= CONDENSE_FROM) condense(false);
-}
-
-// ───────────── Header: the lens that slides to the current link ─────────────
-
-/** How far the lens reaches past the links' row, so its overshoot at either end isn't cut off. */
-const REACH = 12;
-/** The lens's leading edge runs ahead and its trailing edge follows, so it stretches on its way. */
-const LEAD = [560, 32] as const;
-const FOLLOW = [230, 24] as const;
-
-let nav: HTMLElement | null = null;
-let lens: HTMLElement | null = null;
-let navWidth = 0;
-const lensLeft = spring(0, 0.05);
-const lensRight = spring(0, 0.05);
-
-const lensBody: Body = {
-	springs: [lensLeft, lensRight],
-	paint: () => {
-		if (!nav || !lens) return;
-		const left = round(lensLeft.value + REACH, 2);
-		const right = round(navWidth - lensRight.value + REACH, 2);
-		lens.style.clipPath = `inset(0 ${right}px 0 ${left}px round 999px)`;
-	},
-};
-
-// The links' row changes width with the window, and as the current link's weight changes.
-const sized = new ResizeObserver(() => moveNavLens());
-
-/** Brings the lens to the header's current link. Called by Header.astro once it has marked the link. */
-export function moveNavLens(instant = false) {
-	const row = document.querySelector<HTMLElement>("#main-header nav");
-	if (row !== nav) {
-		sized.disconnect();
-		nav = row;
-		lens = nav?.querySelector<HTMLElement>(".nav-lens") ?? null;
-		if (nav) sized.observe(nav);
-	}
-	if (!nav || !lens) return;
-	const active = nav.querySelector<HTMLElement>(".nav-pill[data-active]");
-	const shown = lens.dataset.shown === "true";
-	lens.dataset.shown = String(!!active);
-	nav.dataset.lens = "";
-	if (!active) return;
-	const left = active.offsetLeft;
-	const right = left + active.offsetWidth;
-	const width = nav.offsetWidth;
-	if (shown && left === lensLeft.target && right === lensRight.target && width === navWidth) return;
-	navWidth = width;
-	// A move to another link stretches; a nudge within the same one, as the row resizes, doesn't.
-	if (Math.abs(left - lensLeft.target) > active.offsetWidth / 2) {
-		const forwards = left > lensLeft.target;
-		tune(lensLeft, forwards ? FOLLOW : LEAD);
-		tune(lensRight, forwards ? LEAD : FOLLOW);
-	}
-	lensLeft.target = left;
-	lensRight.target = right;
-	// It fades in where it belongs rather than sliding in from wherever it last was.
-	wake(lensBody, instant || !shown);
 }
 
 // ───────────── A post card becomes its article's heading, and back ─────────────
@@ -464,3 +458,6 @@ document.addEventListener("astro:after-swap", () => {
 	// Only a pair morphs: with nothing to become on this page, the old one fades with the rest.
 	nameForMorph(document.querySelector(HEADING) ? HEADING : cardTo(leaving));
 });
+
+// Nothing is exported: the file is loaded for what it sets up. This keeps its names its own.
+export {};

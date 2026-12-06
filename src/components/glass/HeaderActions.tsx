@@ -4,7 +4,7 @@ import { MoonIcon, SearchIcon, SunIcon } from "./icons";
 
 const isDark = () => document.documentElement.classList.contains("dark");
 
-/** Search and theme buttons on the header's glass. */
+/** Search and theme: two round buttons of glass that float beside the header's tab bar. */
 export default function HeaderActions() {
 	const [dark, setDark] = useState(false);
 
@@ -17,8 +17,9 @@ export default function HeaderActions() {
 	}, []);
 
 	return (
-		<div className="flex items-center gap-1.5">
+		<div className="header-actions flex items-center gap-2">
 			<Button
+				size="lg"
 				icon={<SearchIcon />}
 				aria-label="Search (press /)"
 				onClick={(event) => {
@@ -27,6 +28,7 @@ export default function HeaderActions() {
 				}}
 			/>
 			<Button
+				size="lg"
 				icon={dark ? <SunIcon /> : <MoonIcon />}
 				aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
 				aria-pressed={dark}

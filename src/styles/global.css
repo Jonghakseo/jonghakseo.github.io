@@ -96,39 +96,6 @@
 		display: block;
 	}
 
-	/* Links in the header's glass bar. The current page sits on a faint inner pane. */
-	.nav-pill {
-		@apply rounded-full px-2 py-1.5 transition-colors min-[400px]:px-3;
-		color: hsl(var(--theme-text));
-	}
-	.nav-pill:hover {
-		background: rgb(127 127 127 / 0.14);
-	}
-	.nav-pill[data-active] {
-		@apply font-semibold;
-		color: hsl(var(--theme-accent-2));
-		background: rgb(127 127 127 / 0.18);
-	}
-	/* Once the script has placed it, the pane is one lens that slides between the links
-	   (moveNavLens in src/scripts/liquid-motion.ts). It reaches past the row at both ends, so the
-	   spring's overshoot isn't cut off. */
-	nav[data-lens] .nav-pill[data-active] {
-		background: none;
-	}
-	.nav-lens {
-		position: absolute;
-		inset: 0 -12px;
-		z-index: -1;
-		pointer-events: none;
-		background: rgb(127 127 127 / 0.18);
-		clip-path: inset(0 100% 0 0 round 999px);
-		opacity: 0;
-		transition: opacity 200ms ease;
-	}
-	.nav-lens[data-shown="true"] {
-		opacity: 1;
-	}
-
 	/* Small static chips (tags, buttons driven by page scripts). */
 	.glass-chip {
 		@apply inline-flex items-center rounded-full border text-sm transition-colors;
@@ -229,22 +196,41 @@
 }
 
 @layer components {
-	/* The header is the one glass that bends the live page (see Base.astro): thin and strongly bent,
-	   so what scrolls under it shows through. Its labels get a soft halo to stay legible over text. */
-	.lg-glass.glass-header {
+	/* The header's tab bar is the one glass that bends the live page (see Header.astro): thin and
+	   strongly bent, so what scrolls under it shows through. The logo's glass and the buttons frost
+	   it instead. Labels get a soft halo to stay legible over text. */
+	#main-header .lg-glass.lg-tab-bar-glass {
 		--lg-glass-bend: 7;
 		--lg-glass-dispersion: 1.6;
 		--lg-blur: 2px;
 		--lg-glass: rgb(255 255 255 / 0.32);
 	}
-	:root.dark .lg-glass.glass-header {
+	:root.dark #main-header .lg-glass.lg-tab-bar-glass {
 		--lg-glass: rgb(30 30 34 / 0.38);
 	}
-	.glass-header :is(a, span) {
+	#main-header .lg-glass:is(.header-glass, .lg-button) {
+		--lg-blur: 10px;
+		--lg-glass: rgb(255 255 255 / 0.5);
+	}
+	:root.dark #main-header .lg-glass:is(.header-glass, .lg-button) {
+		--lg-glass: rgb(30 30 34 / 0.5);
+	}
+	#main-header :is(.logo-link span, .lg-tab-text) {
 		text-shadow: 0 0 10px rgb(255 255 255 / 0.85);
 	}
-	:root.dark .glass-header :is(a, span) {
+	:root.dark #main-header :is(.logo-link span, .lg-tab-text) {
 		text-shadow: 0 0 10px rgb(0 0 0 / 0.7);
+	}
+	/* The tab bar, as tall as the buttons beside it, and narrower where the screen is. */
+	.header-nav {
+		--lg-tab-width: 64px;
+		--lg-tab-height: 32px;
+		font-size: 0.875rem;
+	}
+	@media (min-width: 640px) {
+		.header-nav {
+			--lg-tab-width: 78px;
+		}
 	}
 }
 
@@ -319,15 +305,139 @@
 	);
 }
 
-/* Glass that answers a press like gel (GlassPanel's `interactive`). The script grows and stretches
-   it; here it lights up under the pointer, more so while pressed. */
+/* ───────────── Jelly ─────────────
+   Glass that answers a press like gel (GlassPanel's `interactive`). The press and its release are
+   here, on `scale` alone, so the compositor runs them: no frame of a tap passes through script,
+   which a phone may hold to half its screen's rate. The script says when (data-pressed,
+   data-released) and how far this glass gives for its size (--jelly-*), and takes the glass over
+   only while a mouse drags it (data-dragging). It lights up under the pointer, more so while
+   pressed. */
 .lg-glass[data-jelly] {
 	touch-action: manipulation;
 	-webkit-tap-highlight-color: transparent;
 	-webkit-touch-callout: none;
 	user-select: none;
 	-webkit-user-select: none;
+	transition:
+		background-color 200ms ease,
+		scale 200ms ease-out;
+}
+.lg-glass[data-jelly][data-pressed] {
+	scale: calc(1 + var(--jelly-grow, 0.015));
+	background-color: var(--lg-glass-active);
+	transition:
+		background-color 0s,
+		scale 150ms cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.lg-glass[data-jelly][data-released] {
+	animation: jelly-release 720ms linear both;
+}
+.lg-glass[data-jelly][data-dragging] {
 	transition: background-color 200ms ease;
+}
+/* A spring let go from --jelly-from, with a kick that squeezes one axis as it swells the other
+   (--jelly-wx, --jelly-wy): the spring the script's drag lets go with, sampled. */
+@keyframes jelly-release {
+	0% {
+		scale: calc(1 + var(--jelly-from) * 1 - var(--jelly-wx) * 0)
+			calc(1 + var(--jelly-from) * 1 + var(--jelly-wy) * 0);
+	}
+	4.17% {
+		scale: calc(1 + var(--jelly-from) * 0.899 - var(--jelly-wx) * 0.385)
+			calc(1 + var(--jelly-from) * 0.899 + var(--jelly-wy) * 0.385);
+	}
+	8.33% {
+		scale: calc(1 + var(--jelly-from) * 0.659 - var(--jelly-wx) * 0.573)
+			calc(1 + var(--jelly-from) * 0.659 + var(--jelly-wy) * 0.573);
+	}
+	12.5% {
+		scale: calc(1 + var(--jelly-from) * 0.372 - var(--jelly-wx) * 0.591)
+			calc(1 + var(--jelly-from) * 0.372 + var(--jelly-wy) * 0.591);
+	}
+	16.67% {
+		scale: calc(1 + var(--jelly-from) * 0.107 - var(--jelly-wx) * 0.491)
+			calc(1 + var(--jelly-from) * 0.107 + var(--jelly-wy) * 0.491);
+	}
+	20.83% {
+		scale: calc(1 + var(--jelly-from) * -0.093 - var(--jelly-wx) * 0.33)
+			calc(1 + var(--jelly-from) * -0.093 + var(--jelly-wy) * 0.33);
+	}
+	25% {
+		scale: calc(1 + var(--jelly-from) * -0.211 - var(--jelly-wx) * 0.158)
+			calc(1 + var(--jelly-from) * -0.211 + var(--jelly-wy) * 0.158);
+	}
+	29.17% {
+		scale: calc(1 + var(--jelly-from) * -0.25 - var(--jelly-wx) * 0.012)
+			calc(1 + var(--jelly-from) * -0.25 + var(--jelly-wy) * 0.012);
+	}
+	33.33% {
+		scale: calc(1 + var(--jelly-from) * -0.23 + var(--jelly-wx) * 0.089)
+			calc(1 + var(--jelly-from) * -0.23 - var(--jelly-wy) * 0.089);
+	}
+	37.5% {
+		scale: calc(1 + var(--jelly-from) * -0.172 + var(--jelly-wx) * 0.141)
+			calc(1 + var(--jelly-from) * -0.172 - var(--jelly-wy) * 0.141);
+	}
+	41.67% {
+		scale: calc(1 + var(--jelly-from) * -0.1 + var(--jelly-wx) * 0.149)
+			calc(1 + var(--jelly-from) * -0.1 - var(--jelly-wy) * 0.149);
+	}
+	45.83% {
+		scale: calc(1 + var(--jelly-from) * -0.033 + var(--jelly-wx) * 0.126)
+			calc(1 + var(--jelly-from) * -0.033 - var(--jelly-wy) * 0.126);
+	}
+	50% {
+		scale: calc(1 + var(--jelly-from) * 0.019 + var(--jelly-wx) * 0.087)
+			calc(1 + var(--jelly-from) * 0.019 - var(--jelly-wy) * 0.087);
+	}
+	54.17% {
+		scale: calc(1 + var(--jelly-from) * 0.051 + var(--jelly-wx) * 0.044)
+			calc(1 + var(--jelly-from) * 0.051 - var(--jelly-wy) * 0.044);
+	}
+	58.33% {
+		scale: calc(1 + var(--jelly-from) * 0.063 + var(--jelly-wx) * 0.006)
+			calc(1 + var(--jelly-from) * 0.063 - var(--jelly-wy) * 0.006);
+	}
+	62.5% {
+		scale: calc(1 + var(--jelly-from) * 0.059 - var(--jelly-wx) * 0.021)
+			calc(1 + var(--jelly-from) * 0.059 + var(--jelly-wy) * 0.021);
+	}
+	66.67% {
+		scale: calc(1 + var(--jelly-from) * 0.045 - var(--jelly-wx) * 0.035)
+			calc(1 + var(--jelly-from) * 0.045 + var(--jelly-wy) * 0.035);
+	}
+	70.83% {
+		scale: calc(1 + var(--jelly-from) * 0.027 - var(--jelly-wx) * 0.038)
+			calc(1 + var(--jelly-from) * 0.027 + var(--jelly-wy) * 0.038);
+	}
+	75% {
+		scale: calc(1 + var(--jelly-from) * 0.01 - var(--jelly-wx) * 0.032)
+			calc(1 + var(--jelly-from) * 0.01 + var(--jelly-wy) * 0.032);
+	}
+	79.17% {
+		scale: calc(1 + var(--jelly-from) * -0.004 - var(--jelly-wx) * 0.023)
+			calc(1 + var(--jelly-from) * -0.004 + var(--jelly-wy) * 0.023);
+	}
+	83.33% {
+		scale: calc(1 + var(--jelly-from) * -0.012 - var(--jelly-wx) * 0.012)
+			calc(1 + var(--jelly-from) * -0.012 + var(--jelly-wy) * 0.012);
+	}
+	87.5% {
+		scale: calc(1 + var(--jelly-from) * -0.016 - var(--jelly-wx) * 0.002)
+			calc(1 + var(--jelly-from) * -0.016 + var(--jelly-wy) * 0.002);
+	}
+	91.67% {
+		scale: calc(1 + var(--jelly-from) * -0.015 + var(--jelly-wx) * 0.005)
+			calc(1 + var(--jelly-from) * -0.015 - var(--jelly-wy) * 0.005);
+	}
+	95.83% {
+		scale: calc(1 + var(--jelly-from) * -0.012 + var(--jelly-wx) * 0.008)
+			calc(1 + var(--jelly-from) * -0.012 - var(--jelly-wy) * 0.008);
+	}
+	100% {
+		scale: calc(1 + var(--jelly-from) * 0 - var(--jelly-wx) * 0)
+			calc(1 + var(--jelly-from) * 0 + var(--jelly-wy) * 0);
+	}
 }
 .lg-glass:is([data-jelly], [data-glow])::after {
 	background: radial-gradient(
@@ -352,10 +462,6 @@
 }
 .lg-glass[data-jelly][data-pressed]::after {
 	opacity: 1;
-}
-.lg-glass[data-jelly][data-pressed] {
-	background-color: var(--lg-glass-active);
-	transition-duration: 0s;
 }
 
 /* The header condenses towards its top edge as the page scrolls down, and opens out as it scrolls
@@ -418,16 +524,15 @@
 		visibility 0s;
 }
 
-/* Chips and the header's links give under a press and spring back. */
-.glass-chip,
-.nav-pill {
+/* Chips give under a press and spring back. */
+.glass-chip {
 	transition:
 		color 150ms ease,
 		background-color 150ms ease,
 		border-color 150ms ease,
 		scale 560ms var(--spring-bounce);
 }
-:is(.glass-chip, .nav-pill):active {
+.glass-chip:active {
 	scale: 0.93;
 	transition:
 		color 150ms ease,
@@ -566,9 +671,11 @@
 	.logo-link:active .logo {
 		scale: 1;
 	}
+	.lg-glass[data-jelly][data-pressed] {
+		scale: 1;
+	}
 	.glass-chip,
-	.nav-pill,
-	:is(.glass-chip, .nav-pill):active {
+	.glass-chip:active {
 		scale: 1;
 		transition:
 			color 150ms ease,

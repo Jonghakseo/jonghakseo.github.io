@@ -27,13 +27,13 @@
 - `src/components/`: UI 컴포넌트
   - 공통: `BaseHead`, `Header`, `Footer`, `ThemeToggle`, `Search`, `Paginator` 등
   - 블로그 전용: `components/blog/*` (Hero, TOC, PostPreview)
-  - Liquid Glass: `components/glass/*` — [glisse](https://github.com/0kzh/glisse) 기반 React 아일랜드(`GlassPanel`, `HeaderActions`, `ToTopButton`). 큰 패널은 `client:` 없이 정적 렌더, 헤더·카드처럼 작은 유리만 hydrate. `GlassPanel`의 `interactive`(눌림)와 `glow`(포인터 하이라이트)는 glisse가 아니라 `src/scripts/liquid-motion.ts`가 처리한다. 배경은 `public/wallpaper/*.webp`.
+  - Liquid Glass: `components/glass/*` — [glisse](https://github.com/0kzh/glisse) 기반 React 아일랜드(`GlassPanel`, `HeaderNav`, `HeaderActions`, `ToTopButton`). 헤더는 한 줄 바가 아니라 떠 있는 유리 조각들(로고, glisse `TabBar`인 메뉴, 원형 버튼 둘)이고, 그중 탭바만 뒤 페이지를 굴절시킨다(굴절은 조각마다 스크롤 프레임당 필터 패스가 하나씩 들어 나머지는 `data-glisse-refraction="off"`). 큰 패널은 `client:` 없이 정적 렌더, 헤더·카드처럼 작은 유리만 hydrate. `GlassPanel`의 `interactive`(눌림)와 `glow`(포인터 하이라이트)는 glisse가 아니라 `src/scripts/liquid-motion.ts`가 처리한다. 배경은 `public/wallpaper/*.webp`.
 - `src/content/`: 콘텐츠 컬렉션
   - `config.ts`: `post` 컬렉션 스키마(zod)
   - `post/`: 실제 게시글(md)
   - `post-legacy/`: 이전 글/샘플성 콘텐츠
 - `src/utils/`: 날짜/포스트 정렬/TOC 생성/reading-time remark 플러그인
-- `src/scripts/liquid-motion.ts`: 유리의 모션(젤리 프레스, 포인터 하이라이트, 헤더 축소, 내비 렌즈, 카드↔글 머리 morph). `Base.astro`에서 한 번 로드되고, 모양은 `src/styles/global.css`의 "Liquid Glass motion" 블록에 있다. `scale`·`translate`·`clip-path`·`opacity`만 움직이고 `prefers-reduced-motion`에서는 멈춘다.
+- `src/scripts/liquid-motion.ts`: 유리의 모션(젤리 프레스, 포인터 하이라이트, 헤더 축소, 카드↔글 머리 morph). `Base.astro`에서 한 번 로드되고, 모양은 `src/styles/global.css`의 "Liquid Glass motion" 블록에 있다. 눌림과 놓을 때의 출렁임, 헤더 축소는 CSS 전환·애니메이션이라 컴포지터에서 돌고, 스크립트는 시점과 크기별 변형량(`--jelly-*`)만 정한다. 스크립트 스프링은 마우스 드래그로 유리를 늘일 때만 돈다. `scale`·`translate`·`opacity`만 움직이고 `prefers-reduced-motion`에서는 멈춘다.
 - `src/site.config.ts`: 사이트 메타(author/title/description/menu/date 포맷)
 
 ## 콘텐츠/스키마 규칙
