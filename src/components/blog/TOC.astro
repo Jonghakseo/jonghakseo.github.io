@@ -14,11 +14,10 @@ const { headings } = Astro.props;
 const toc = generateToc(headings);
 ---
 
-<aside class="toc sticky top-28 order-2 hidden max-h-[calc(100vh-8rem)] w-60 shrink-0 lg:block">
+<aside aria-label="Table of Contents" class="toc sticky top-28 order-2 hidden max-h-[calc(100vh-8rem)] w-60 shrink-0 lg:block">
 	<GlassPanel radius={24} variant="regular">
 		<div class="max-h-[calc(100vh-8rem)] overflow-y-auto px-5 py-5">
-			<h2 class="text-sm font-semibold text-accent-2">Table of Contents</h2>
-			<ul class="mt-1 text-xs text-muted">
+			<ul>
 				{toc.map((heading) => <TOCHeading heading={heading} />)}
 			</ul>
 		</div>
