@@ -21,7 +21,7 @@ const featuredDate = featured
 
 <PageLayout meta={{ title: "Home" }}>
 	<section>
-		<GlassPanel client:load radius={32} className="hero-glass">
+		<GlassPanel client:load glow radius={32} className="hero-glass">
 			<div class="flex flex-col gap-5 px-6 py-7 sm:flex-row sm:items-center sm:gap-7 sm:px-10 sm:py-8">
 				<Image
 					src={meImg}
@@ -60,7 +60,12 @@ const featuredDate = featured
 						class="text-xs font-medium tracking-wide text-muted"
 					/>
 					<h3 class="text-xl font-bold leading-snug text-accent-2 sm:text-2xl">
-						<a href={`/posts/${featured.slug}/`} class="post-card-link" rel="prefetch">
+						<a
+							href={`/posts/${featured.slug}/`}
+							class="post-card-link"
+							rel="prefetch"
+							draggable="false"
+						>
 							{featured.data.title}
 						</a>
 					</h3>

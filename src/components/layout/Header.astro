@@ -11,9 +11,10 @@ const isActive = (path: string) =>
 ---
 
 <script>
+	import { moveNavLens } from "../../scripts/liquid-motion";
+
 	// The header persists across view transitions, so keep its current link in step with the page.
-	function markCurrentLink() {
-		const path = window.location.pathname;
+	function markCurrentLink(path = window.location.pathname) {
 		document.querySelectorAll<HTMLAnchorElement>("#main-header a[data-nav]").forEach((link) => {
 			const href = link.getAttribute("href") ?? "";
 			const active = href === "/" ? path === "/" : path.startsWith(href);
@@ -21,8 +22,12 @@ const isActive = (path: string) =>
 			if (href === path) link.setAttribute("aria-current", "page");
 			else link.removeAttribute("aria-current");
 		});
+		moveNavLens();
 	}
-	document.addEventListener("astro:page-load", markCurrentLink);
+	// After the swap rather than as the link is followed: the old page's picture of the header, which
+	// fades out as the new page fades in, then has the lens at rest where it set off from.
+	document.addEventListener("astro:after-swap", () => markCurrentLink());
+	document.addEventListener("astro:page-load", () => markCurrentLink());
 </script>
 
 <header id="main-header" class="sticky top-3 z-40 mb-10 sm:top-4 sm:mb-16" transition:persist>
@@ -38,7 +43,12 @@ const isActive = (path: string) =>
 				<img src="/icon.svg" alt="" width="28" height="28" class="h-7 w-7" />
 				<span class="hidden text-lg font-bold tracking-tight sm:inline">Jonghak Seo</span>
 			</a>
-			<nav class="flex items-center gap-0.5 text-sm font-medium sm:gap-1" aria-label="Main menu">
+			<nav
+				class="relative isolate flex items-center gap-0.5 text-sm font-medium sm:gap-1"
+				aria-label="Main menu"
+			>
+				{/* The pane behind the current link. It slides between links (see moveNavLens). */}
+				<span class="nav-lens" aria-hidden="true"></span>
 				{menuLinks.map((link) => (
 					<a
 						href={link.path}

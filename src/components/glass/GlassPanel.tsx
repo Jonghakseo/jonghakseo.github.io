@@ -7,8 +7,14 @@ interface Props {
 	/** Glass takes its shape from its border radius. */
 	radius?: number | string;
 	variant?: "regular" | "clear";
-	/** Lights up and flexes under a press, for surfaces the reader clicks. */
+	/**
+	 * Answers a press like gel, for surfaces the reader clicks: it grows, stretches after a drag and
+	 * wobbles back. The motion is the site's own (src/scripts/liquid-motion.ts), stronger than
+	 * glisse's press, and needs no hydration.
+	 */
 	interactive?: boolean;
+	/** Lights up under the pointer. Interactive glass does already. */
+	glow?: boolean;
 	tint?: string;
 	style?: CSSProperties;
 }
@@ -20,14 +26,16 @@ export default function GlassPanel({
 	radius = 28,
 	variant = "regular",
 	interactive = false,
+	glow = false,
 	tint,
 	style,
 }: Props) {
 	return (
 		<Glass
 			variant={variant}
-			interactive={interactive}
 			className={className}
+			data-jelly={interactive ? "" : undefined}
+			data-glow={glow ? "" : undefined}
 			style={{ ...style, borderRadius: radius }}
 			{...(tint ? { tint } : {})}
 		>

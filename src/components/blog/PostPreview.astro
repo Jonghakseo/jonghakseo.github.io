@@ -17,7 +17,7 @@ const postDate = post.data.updatedDate ?? post.data.publishDate;
 	<div class="flex flex-col gap-1 px-5 py-4 sm:px-6">
 		<FormattedDate date={postDate} class="text-xs font-medium tracking-wide text-muted" />
 		<Tag class="text-base font-semibold leading-snug text-accent-2 sm:text-[1.0625rem]">
-			<a href={`/posts/${post.slug}/`} class="post-card-link" rel="prefetch">
+			<a href={`/posts/${post.slug}/`} class="post-card-link" rel="prefetch" draggable="false">
 				{post.data.title}
 			</a>
 		</Tag>

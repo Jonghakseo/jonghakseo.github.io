@@ -109,6 +109,25 @@
 		color: hsl(var(--theme-accent-2));
 		background: rgb(127 127 127 / 0.18);
 	}
+	/* Once the script has placed it, the pane is one lens that slides between the links
+	   (moveNavLens in src/scripts/liquid-motion.ts). It reaches past the row at both ends, so the
+	   spring's overshoot isn't cut off. */
+	nav[data-lens] .nav-pill[data-active] {
+		background: none;
+	}
+	.nav-lens {
+		position: absolute;
+		inset: 0 -12px;
+		z-index: -1;
+		pointer-events: none;
+		background: rgb(127 127 127 / 0.18);
+		clip-path: inset(0 100% 0 0 round 999px);
+		opacity: 0;
+		transition: opacity 200ms ease;
+	}
+	.nav-lens[data-shown="true"] {
+		opacity: 1;
+	}
 
 	/* Small static chips (tags, buttons driven by page scripts). */
 	.glass-chip {
@@ -226,5 +245,236 @@
 	}
 	:root.dark .glass-header :is(a, span) {
 		text-shadow: 0 0 10px rgb(0 0 0 / 0.7);
+	}
+}
+
+/* ───────────── Liquid Glass motion ─────────────
+   Springs driven by script are in src/scripts/liquid-motion.ts. Here: what the glass looks like
+   while it moves, and the springs CSS can run by itself. Only scale, translate and opacity move,
+   so nothing is laid out again. */
+
+:root {
+	/* A spring let go: past its mark by a fifth, back under it, then at rest. */
+	--spring-bounce: linear(
+		0,
+		0.074,
+		0.256,
+		0.489,
+		0.725,
+		0.932,
+		1.087,
+		1.186,
+		1.229,
+		1.228,
+		1.196,
+		1.145,
+		1.089,
+		1.037,
+		0.995,
+		0.966,
+		0.95,
+		0.945,
+		0.95,
+		0.96,
+		0.973,
+		0.986,
+		0.997,
+		1.005,
+		1.01,
+		1.013,
+		1.012,
+		1.01,
+		1.008,
+		1.005,
+		1.002,
+		1
+	);
+	/* A firmer one: barely past its mark, for large surfaces. */
+	--spring-soft: linear(
+		0,
+		0.054,
+		0.18,
+		0.339,
+		0.5,
+		0.648,
+		0.772,
+		0.871,
+		0.943,
+		0.993,
+		1.023,
+		1.04,
+		1.046,
+		1.045,
+		1.04,
+		1.033,
+		1.025,
+		1.018,
+		1.012,
+		1.007,
+		1.004,
+		1.001,
+		0.999,
+		0.998,
+		1
+	);
+}
+
+/* Glass that answers a press like gel (GlassPanel's `interactive`). The script grows and stretches
+   it; here it lights up under the pointer, more so while pressed. */
+.lg-glass[data-jelly] {
+	touch-action: manipulation;
+	-webkit-tap-highlight-color: transparent;
+	-webkit-touch-callout: none;
+	user-select: none;
+	-webkit-user-select: none;
+	transition: background-color 200ms ease;
+}
+.lg-glass:is([data-jelly], [data-glow])::after {
+	background: radial-gradient(
+		circle 220px at var(--lg-x, 50%) var(--lg-y, 50%),
+		rgb(255 255 255 / 0.3),
+		rgb(255 255 255 / 0.1) 55%,
+		transparent
+	);
+}
+:root.dark .lg-glass:is([data-jelly], [data-glow])::after {
+	background: radial-gradient(
+		circle 220px at var(--lg-x, 50%) var(--lg-y, 50%),
+		rgb(255 255 255 / 0.1),
+		rgb(255 255 255 / 0.04) 55%,
+		transparent
+	);
+}
+@media (hover: hover) and (pointer: fine) {
+	.lg-glass:is([data-jelly], [data-glow]):hover::after {
+		opacity: 0.75;
+	}
+}
+.lg-glass[data-jelly][data-pressed]::after {
+	opacity: 1;
+}
+.lg-glass[data-jelly][data-pressed] {
+	background-color: var(--lg-glass-active);
+	transition-duration: 0s;
+}
+
+/* The header condenses towards its top edge as the page scrolls down, and opens out as it scrolls
+   back (the script sets data-condensed). A transition on scale alone, so the compositor runs it; and
+   on the header rather than its glass, whose buttons would be restyled with it on every frame. */
+#main-header {
+	transform-origin: 50% 0;
+	transition: scale 520ms var(--spring-soft);
+}
+#main-header[data-condensed] {
+	scale: 0.93;
+}
+
+/* The search sheet and the back-to-top button come out of nothing, as glass does. */
+.search-dialog {
+	opacity: 0;
+	scale: 0.94;
+	transition:
+		opacity 160ms ease,
+		scale 160ms ease,
+		overlay 160ms allow-discrete,
+		display 160ms allow-discrete;
+}
+.search-dialog[open] {
+	opacity: 1;
+	scale: 1;
+	transition:
+		opacity 200ms ease,
+		scale 480ms var(--spring-soft),
+		overlay 200ms allow-discrete,
+		display 200ms allow-discrete;
+}
+@starting-style {
+	.search-dialog[open] {
+		opacity: 0;
+		scale: 0.94;
+	}
+}
+
+.to-top {
+	visibility: hidden;
+	opacity: 0;
+	scale: 0.6;
+	translate: 0 1.5rem;
+	transition:
+		opacity 180ms ease,
+		scale 180ms ease,
+		translate 180ms ease,
+		visibility 0s 180ms;
+}
+.to-top[data-show="true"] {
+	visibility: visible;
+	opacity: 1;
+	scale: 1;
+	translate: 0 0;
+	transition:
+		opacity 200ms ease,
+		scale 560ms var(--spring-bounce),
+		translate 560ms var(--spring-bounce),
+		visibility 0s;
+}
+
+/* Chips and the header's links give under a press and spring back. */
+.glass-chip,
+.nav-pill {
+	transition:
+		color 150ms ease,
+		background-color 150ms ease,
+		border-color 150ms ease,
+		scale 560ms var(--spring-bounce);
+}
+:is(.glass-chip, .nav-pill):active {
+	scale: 0.93;
+	transition:
+		color 150ms ease,
+		background-color 150ms ease,
+		border-color 150ms ease,
+		scale 90ms ease-out;
+}
+
+/* A post card becomes its article's heading, and the heading its card: the script names the pair.
+   Each picture keeps its own size and is cut to the moving frame, so the text isn't squeezed. */
+::view-transition-group(post-glass) {
+	animation-duration: 460ms;
+	animation-timing-function: var(--spring-soft);
+}
+::view-transition-old(post-glass),
+::view-transition-new(post-glass) {
+	width: 100%;
+	height: 100%;
+	overflow: clip;
+	border-radius: 22px;
+	object-fit: none;
+	object-position: top left;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	#main-header[data-condensed] {
+		scale: 1;
+	}
+	.search-dialog,
+	.search-dialog[open],
+	.to-top,
+	.to-top[data-show="true"] {
+		scale: 1;
+		translate: 0 0;
+		transition:
+			opacity 160ms ease,
+			overlay 160ms allow-discrete,
+			display 160ms allow-discrete,
+			visibility 0s;
+	}
+	.glass-chip,
+	.nav-pill,
+	:is(.glass-chip, .nav-pill):active {
+		scale: 1;
+		transition:
+			color 150ms ease,
+			background-color 150ms ease,
+			border-color 150ms ease;
 	}
 }
