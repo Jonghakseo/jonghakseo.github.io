@@ -48,7 +48,8 @@ const {
 		</div>
 		<SkipLink />
 		<Header />
-		<main id="main">
+		{/* Bending the live page is an SVG filter per glass, and a page of cards scrolls slowly with it. Only the header bends; the glass in main keeps its frost and lit rim. */}
+		<main id="main" data-glisse-refraction="off">
 			<slot />
 		</main>
 		<Footer />
