@@ -4,27 +4,165 @@ import { Image } from "astro:assets";
 import PageLayout from "@/layouts/Base";
 import meImg from "@/assets/me.jpeg";
 import GlassPanel from "@/glass/GlassPanel";
+import SocialList from "@/components/SocialList";
+import { Icon } from "astro-icon/components";
 
 const meta = {
 	title: "About",
 	description:
 		"I'm Jonghak Seo, a product engineer focused on solving practical problems with AI and web technologies.",
 };
+
+const experience: Array<{
+	company: string;
+	href?: string;
+	note?: string;
+	roles: Array<{ title: string; period: string; desc: string }>;
+}> = [
+	{
+		company: "Creatrip",
+		href: "https://www.creatrip.com/en",
+		roles: [
+			{
+				title: "Engineering Manager",
+				period: "2025.05 – Present",
+				desc: "Leading product and engineering initiatives around internal AI workflows, while supporting cross-functional adoption.",
+			},
+			{
+				title: "Frontend Lead",
+				period: "2023.12 – 2025.05",
+				desc: "Worked on frontend architecture, team productivity, performance, and developer experience improvements.",
+			},
+			{
+				title: "Frontend Engineer",
+				period: "2021.12 – 2023.12",
+				desc: "Built and improved user-facing reservation/purchase flows and internal admin experiences.",
+			},
+		],
+	},
+	{
+		company: "Casemark AI",
+		href: "https://www.casemark.ai/",
+		note: "Part-time",
+		roles: [
+			{
+				title: "Chrome Extension Consultant",
+				period: "2023.05 – 2023.11",
+				desc: "Contributed to browser-extension product development and technical direction.",
+			},
+		],
+	},
+	{
+		company: "Slogup",
+		href: "https://slogup.com/",
+		roles: [
+			{
+				title: "Frontend Engineer",
+				period: "2019.09 – 2021.12",
+				desc: "Developed web products and admin pages, including projects for enterprise clients.",
+			},
+		],
+	},
+];
+
+const selectedWork = [
+	{
+		title: "Internal AI Workspace",
+		badge: "Creatrip",
+		desc: "Designed and built an internal AI workspace used across teams, integrating daily tools like Slack, Gmail, Calendar, GA4, Jira, Notion, and more through natural language workflows.",
+	},
+	{
+		title: "AI Code Review Workflow",
+		badge: "RAG",
+		desc: "Experimented with RAG-based review context and helped evolve team review workflows with AI support.",
+	},
+	{
+		title: "Product & Performance Engineering",
+		badge: "Core Web Vitals",
+		desc: "Worked on payment reliability and frontend performance improvements, including Core Web Vitals optimization and large-scale state/styling migrations.",
+	},
+];
+
+const openSource = [
+	{
+		title: "chrome-extension-boilerplate-react-vite",
+		href: "https://github.com/Jonghakseo/chrome-extension-boilerplate-react-vite",
+		badge: "★ 4.9k+",
+		desc: "Boilerplate for Chrome Extension with React and Vite. Features custom HMR via wss. Maintained over several years.",
+	},
+	{
+		title: "React Code Finder",
+		href: "https://chromewebstore.google.com/detail/react-code-finder/bbidpgoneibefablhfcnaennjkfbflmk",
+		badge: "650+ users",
+		desc: "Chrome extension for finding React components in the browser.",
+	},
+	{
+		title: "DragGPT",
+		href: "https://chromewebstore.google.com/detail/akgdgnhlglhelinkmnmiakgccdkghjbh",
+		badge: "230+ users · ★ 50",
+		desc: "Chrome extension for using ChatGPT API via dragging.",
+	},
+];
 ---
 
 <PageLayout meta={meta}>
-	<h1 class="title mb-6 px-1 text-3xl font-bold tracking-tight">About</h1>
+	<h1 class="sr-only">About</h1>
+
+	<!-- Profile -->
 	<GlassPanel radius={32} variant="regular">
-		<div class="grid gap-6 px-5 py-6 sm:grid-cols-3 sm:gap-8 sm:px-10 sm:py-10">
+		<div
+			class="flex flex-col items-center gap-6 px-6 py-8 text-center sm:flex-row sm:items-center sm:gap-8 sm:px-10 sm:text-start"
+		>
 			<Image
 				src={meImg}
 				alt="Jonghak Seo's photo"
 				loading="eager"
 				fetchpriority="high"
-				class="max-h-80 w-full rounded-[20px] object-cover sm:sticky sm:top-28 sm:max-h-none"
+				width={240}
+				class="h-28 w-28 shrink-0 rounded-full object-cover object-top shadow-lg ring-4 ring-white/40 sm:h-32 sm:w-32"
 			/>
-			<div class="flex flex-col gap-2 sm:col-span-2">
-				<h2 class="title mb-2 text-xl">Introduction</h2>
+			<div class="flex flex-1 flex-col gap-3">
+				<div>
+					<p class="text-2xl font-bold tracking-tight text-accent-2 sm:text-3xl">Jonghak Seo</p>
+					<p class="mt-1 text-sm font-medium text-muted">
+						Engineering Manager · Product Engineer @ Creatrip, Seoul
+					</p>
+				</div>
+				<div class="flex justify-center sm:justify-start">
+					<div class="resume-group">
+						<span class="flex items-center gap-1.5 pe-2.5 ps-3.5 text-muted">
+							<Icon name="mdi:file-document-outline" class="h-4 w-4" aria-hidden="true" />
+							Resume
+						</span>
+						<a
+							href="/resume/jonghakseo-resume-en.pdf"
+							target="_blank"
+							rel="noopener noreferrer"
+							class="resume-link"
+							aria-label="Resume in English (PDF)">EN</a
+						>
+						<a
+							href="/resume/jonghakseo-resume-ko.pdf"
+							target="_blank"
+							rel="noopener noreferrer"
+							class="resume-link"
+							lang="ko"
+							aria-label="이력서 한국어 (PDF)">한국어</a
+						>
+					</div>
+				</div>
+				<div class="flex justify-center text-sm sm:justify-start">
+					<SocialList />
+				</div>
+			</div>
+		</div>
+	</GlassPanel>
+
+	<!-- Introduction -->
+	<section class="mt-10">
+		<h2 class="title mb-3 px-1 text-xl">Introduction</h2>
+		<GlassPanel radius={28} variant="regular">
+			<div class="flex flex-col gap-3 px-6 py-6 leading-relaxed sm:px-10 sm:py-8">
 				<p>Hi, I'm Jonghak Seo (Jong).</p>
 				<p>
 					I'm a product engineer interested in solving practical business problems with AI and web
@@ -38,170 +176,135 @@ const meta = {
 					I enjoy turning ambiguous workflow issues into concrete tools, then iterating with user
 					feedback until they become part of daily work.
 				</p>
-
-				<h2 class="title mb-2 mt-6 text-xl">Resume</h2>
-				<ul class="flex flex-col gap-1 text-sm">
-					<li>
-						<a
-							href="/resume/jonghakseo-resume-en.pdf"
-							target="_blank"
-							rel="noopener noreferrer"
-							class="text-accent">Resume (English, PDF)</a
-						>
-					</li>
-					<li>
-						<a
-							href="/resume/jonghakseo-resume-ko.pdf"
-							target="_blank"
-							rel="noopener noreferrer"
-							class="text-accent">이력서 (한국어, PDF)</a
-						>
-					</li>
-				</ul>
-
-				<h2 class="title mb-2 mt-6 text-xl">Experience</h2>
-				<ul class="flex flex-col gap-4">
-					<li>
-						<p class="text-lg">
-							<strong>Engineering Manager</strong><small> at Creatrip (2025.05 ~ Present)</small>
-						</p>
-						<p class="mt-2 text-sm">
-							Leading product and engineering initiatives around internal AI workflows, while
-							supporting cross-functional adoption.
-						</p>
-					</li>
-					<li>
-						<p class="text-lg">
-							<strong>Frontend Lead</strong><small> at Creatrip (2023.12 ~ 2025.05)</small>
-						</p>
-						<p class="mt-2 text-sm">
-							Worked on frontend architecture, team productivity, performance, and developer
-							experience improvements.
-						</p>
-					</li>
-					<li>
-						<p class="text-lg">
-							<strong>Frontend Engineer</strong><small> at Creatrip (2021.12 ~ 2023.12)</small>
-						</p>
-						<p class="mt-2 text-sm">
-							Built and improved user-facing reservation/purchase flows and internal admin
-							experiences.
-						</p>
-					</li>
-					<li>
-						<p class="text-lg">
-							<strong>Chrome Extension Consultant (Part-time)</strong><small>
-								at Casemark AI (2023.05 ~ 2023.11)</small
-							>
-						</p>
-						<p class="mt-2 text-sm">
-							Contributed to browser-extension product development and technical direction.
-						</p>
-					</li>
-					<li>
-						<p class="text-lg">
-							<strong>Frontend Engineer</strong><small> at Slogup (2019.09 ~ 2021.12)</small>
-						</p>
-						<p class="mt-2 text-sm">
-							Developed web products and admin pages, including projects for enterprise clients.
-						</p>
-					</li>
-				</ul>
-
-				<h2 class="title mb-2 mt-6 text-xl">Selected Work</h2>
-				<ul class="flex flex-col gap-4">
-					<li>
-						<strong>Internal AI Workspace (Creatrip)</strong>
-						<p class="mt-2 text-sm">
-							Designed and built an internal AI workspace used across teams, integrating daily tools
-							like Slack, Gmail, Calendar, GA4, Jira, Notion, and more through natural language
-							workflows.
-						</p>
-					</li>
-					<li>
-						<strong>AI Code Review Workflow</strong>
-						<p class="mt-2 text-sm">
-							Experimented with RAG-based review context and helped evolve team review workflows
-							with AI support.
-						</p>
-					</li>
-					<li>
-						<strong>Product & Performance Engineering</strong>
-						<p class="mt-2 text-sm">
-							Worked on payment reliability and frontend performance improvements, including Core
-							Web Vitals optimization and large-scale state/styling migrations.
-						</p>
-					</li>
-				</ul>
-
-				<h2 class="title mb-2 mt-6 text-xl">Open Source & Side Projects</h2>
-				<ul class="flex flex-col gap-4">
-					<li>
-						<strong>
-							<a
-								href="https://github.com/Jonghakseo/chrome-extension-boilerplate-react-vite"
-								target="_blank"
-								rel="noopener noreferrer">[chrome-extension-boilerplate-react-vite]</a
-							>
-						</strong>
-						<p class="mt-2 text-sm">
-							Boilerplate for Chrome Extension with React and Vite. Features custom HMR via wss.
-							Maintained over several years and currently has 4,900+ stars on GitHub.
-						</p>
-					</li>
-					<li>
-						<strong>
-							<a
-								href="https://chromewebstore.google.com/detail/react-code-finder/bbidpgoneibefablhfcnaennjkfbflmk"
-								target="_blank"
-								rel="noopener noreferrer">[React code finder chrome extension]</a
-							>
-						</strong>
-						<p class="mt-2 text-sm">
-							Chrome extension for finding React components in the browser. Has more than 650 users.
-						</p>
-					</li>
-					<li>
-						<strong>
-							<a
-								href="https://chromewebstore.google.com/detail/akgdgnhlglhelinkmnmiakgccdkghjbh"
-								target="_blank"
-								rel="noopener noreferrer">[DragGPT chrome extension]</a
-							>
-						</strong>
-						<p class="mt-2 text-sm">
-							Chrome extension for using ChatGPT API via dragging. Has received more than 230 users
-							and 50 stars.
-						</p>
-					</li>
-				</ul>
-
-				<h2 class="title mb-2 mt-6 text-xl">Links</h2>
-				<ul class="flex flex-col gap-1 text-sm">
-					<li>
-						Email:
-						<a href="mailto:unqocn@gmail.com" class="text-accent">unqocn@gmail.com</a>
-					</li>
-					<li>
-						GitHub:
-						<a
-							href="https://github.com/Jonghakseo"
-							target="_blank"
-							rel="noopener noreferrer"
-							class="text-accent">github.com/Jonghakseo</a
-						>
-					</li>
-					<li>
-						LinkedIn:
-						<a
-							href="https://linkedin.com/in/jong-hak-seo-9142ba200"
-							target="_blank"
-							rel="noopener noreferrer"
-							class="text-accent">linkedin.com/in/jong-hak-seo-9142ba200</a
-						>
-					</li>
-				</ul>
 			</div>
-		</div>
-	</GlassPanel>
+		</GlassPanel>
+	</section>
+
+	<!-- Experience -->
+	<section class="mt-10">
+		<h2 class="title mb-3 px-1 text-xl">Experience</h2>
+		<GlassPanel radius={28} variant="regular">
+			<div class="flex flex-col gap-8 px-6 py-6 sm:px-10 sm:py-8">
+				{
+					experience.map(({ company, href, note, roles }) => (
+						<div>
+							<p class="mb-3 flex items-baseline gap-2">
+								{href ? (
+									<a
+										href={href}
+										target="_blank"
+										rel="noopener noreferrer"
+										class="text-lg font-bold text-accent-2"
+									>
+										{company}
+									</a>
+								) : (
+									<span class="text-lg font-bold text-accent-2">{company}</span>
+								)}
+								{note && <span class="text-xs font-medium text-muted">{note}</span>}
+							</p>
+							<ol class="timeline">
+								{roles.map(({ title, period, desc }) => (
+									<li class="timeline-item">
+										<div class="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
+											<strong class="font-semibold">{title}</strong>
+											<span class="shrink-0 text-xs font-medium tabular-nums text-muted">
+												{period}
+											</span>
+										</div>
+										<p class="mt-1 text-sm leading-relaxed text-muted">{desc}</p>
+									</li>
+								))}
+							</ol>
+						</div>
+					))
+				}
+			</div>
+		</GlassPanel>
+	</section>
+
+	<!-- Selected Work -->
+	<section class="mt-10">
+		<h2 class="title mb-3 px-1 text-xl">Selected Work</h2>
+		<ul class="grid gap-4 sm:grid-cols-2">
+			{
+				selectedWork.map(({ title, badge, desc }) => (
+					<li class="flex">
+						<GlassPanel radius={22} variant="regular" className="w-full">
+							<div class="flex h-full flex-col gap-2 px-5 py-5">
+								<span class="about-badge">{badge}</span>
+								<strong class="font-semibold text-accent-2">{title}</strong>
+								<p class="text-sm leading-relaxed text-muted">{desc}</p>
+							</div>
+						</GlassPanel>
+					</li>
+				))
+			}
+		</ul>
+	</section>
+
+	<!-- Open Source -->
+	<section class="mt-10">
+		<h2 class="title mb-3 px-1 text-xl">Open Source & Side Projects</h2>
+		<ul class="grid gap-4 sm:grid-cols-2">
+			{
+				openSource.map(({ title, href, badge, desc }) => (
+					<li class="flex">
+						<GlassPanel client:visible interactive radius={22} className="post-card w-full">
+							<div class="flex h-full flex-col gap-2 px-5 py-5">
+								<span class="about-badge">{badge}</span>
+								<a
+									href={href}
+									target="_blank"
+									rel="noopener noreferrer"
+									class="post-card-link break-words font-semibold text-accent-2"
+								>
+									{title} ↗
+								</a>
+								<p class="text-sm leading-relaxed text-muted">{desc}</p>
+							</div>
+						</GlassPanel>
+					</li>
+				))
+			}
+		</ul>
+	</section>
 </PageLayout>
+
+<style>
+	.resume-group {
+		@apply inline-flex items-center rounded-full bg-black/[0.04] text-sm ring-1 ring-black/10;
+	}
+	:global(html.dark) .resume-group {
+		@apply bg-white/[0.06] ring-white/15;
+	}
+	.resume-link {
+		@apply relative px-3 py-1.5 font-medium text-accent-2 transition-colors hover:text-accent;
+	}
+	.resume-link::before {
+		content: "";
+		@apply absolute inset-y-2 start-0 w-px bg-black/10;
+	}
+	:global(html.dark) .resume-link::before {
+		@apply bg-white/15;
+	}
+	.resume-link:last-child {
+		@apply pe-3.5;
+	}
+	.about-badge {
+		@apply w-fit rounded-full bg-accent/10 px-2.5 py-0.5 text-xs font-semibold text-accent;
+	}
+	.timeline {
+		@apply relative ms-1.5 flex flex-col gap-5 border-s-2 border-accent-2/20 ps-5;
+	}
+	.timeline-item {
+		@apply relative;
+	}
+	.timeline-item::before {
+		content: "";
+		@apply absolute -start-[1.6875rem] top-1.5 h-3 w-3 rounded-full bg-accent ring-4 ring-white/50;
+	}
+	:global(html.dark) .timeline-item::before {
+		@apply ring-black/30;
+	}
+</style>
