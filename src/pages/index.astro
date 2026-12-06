@@ -7,14 +7,13 @@ import SocialList from "@/components/SocialList";
 import FormattedDate from "@/components/FormattedDate";
 import GlassPanel from "@/glass/GlassPanel";
 import meImg from "@/assets/me.jpeg";
-import { sortMDByDate, getMainPosts, getUniqueTagsWithCount } from "@/utils";
+import { sortMDByDate, getMainPosts } from "@/utils";
 
-const MAX_POSTS = 9;
-const MAX_TAGS = 10;
+// One featured post plus four recent posts.
+const MAX_POSTS = 5;
 const allPosts = await getCollection("post");
 const mainPosts = getMainPosts(allPosts);
 const [featured, ...recentPosts] = sortMDByDate(mainPosts).slice(0, MAX_POSTS);
-const topTags = getUniqueTagsWithCount(mainPosts).slice(0, MAX_TAGS);
 const featuredDate = featured ? (featured.data.updatedDate ?? featured.data.publishDate) : undefined;
 ---
 
@@ -93,28 +92,6 @@ const featuredDate = featured ? (featured.data.updatedDate ?? featured.data.publ
 		</ul>
 	</section>
 
-	{
-		topTags.length > 0 && (
-			<section aria-label="Topics" class="mt-12">
-				<div class="mb-3 flex items-baseline justify-between px-1">
-					<h2 class="title text-xl">Topics</h2>
-					<a href="/tags/" class="text-sm font-medium text-muted hover:text-accent-2">
-						All tags →
-					</a>
-				</div>
-				<ul class="flex flex-wrap gap-2">
-					{topTags.map(([tag, count]) => (
-						<li>
-							<a href={`/tags/${tag}/`} class="home-chip home-chip-link">
-								#{tag}
-								<span class="text-muted">{count}</span>
-							</a>
-						</li>
-					))}
-				</ul>
-			</section>
-		)
-	}
 </PageLayout>
 
 <style>
@@ -123,8 +100,5 @@ const featuredDate = featured ? (featured.data.updatedDate ?? featured.data.publ
 	}
 	:global(html.dark) .home-chip {
 		@apply bg-white/[0.06] ring-white/15;
-	}
-	.home-chip-link {
-		@apply text-sm transition-colors hover:text-accent;
 	}
 </style>
