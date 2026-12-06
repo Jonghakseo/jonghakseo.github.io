@@ -59,6 +59,7 @@
 - 포스트 스키마: `src/content/config.ts`
 - SEO Head: `src/components/BaseHead.astro`
 - 포스트 리스트/정렬 로직: `src/utils/post.ts`
+- 로고·파비콘·앱 아이콘: `scripts/generate-logo.mjs`가 `public/icon.svg`, `favicon.ico`, `apple-touch-icon.png`, `192x192.png`, `512x512.png`를 만든다. 색은 스크립트의 `CHOSEN`으로 고르고, 후보 색 배합 전체는 `docs/logo-palettes.html`에서 본다(같은 스크립트가 생성).
 
 ## 참고
 

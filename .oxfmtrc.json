@@ -15,6 +15,7 @@
 		"pnpm-lock.yaml",
 		"dist",
 		".astro",
-		"src/content"
+		"src/content",
+		"docs/logo-palettes.html"
 	]
 }
