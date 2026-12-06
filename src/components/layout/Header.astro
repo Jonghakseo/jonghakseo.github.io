@@ -3,6 +3,7 @@ import Search from "../Search.astro";
 import GlassPanel from "../glass/GlassPanel";
 import HeaderActions from "../glass/HeaderActions";
 import { menuLinks } from "@/site-config";
+import logo from "@/assets/logo.svg?raw";
 
 const url = new URL(Astro.request.url);
 // "Blog" stays lit on a post, "Home" only on the home page.
@@ -35,12 +36,17 @@ const isActive = (path: string) =>
 		<div class="flex items-center gap-1.5 py-1.5 pe-1.5 ps-3 min-[400px]:gap-2 sm:gap-4 sm:ps-4">
 			<a
 				href="/"
-				class="inline-flex shrink-0 items-center gap-2"
+				class="logo-link inline-flex shrink-0 items-center gap-2"
 				aria-label="Jonghak Seo — Home"
 				data-nav
 				aria-current={url.pathname === "/" ? "page" : false}
 			>
-				<img src="/icon.svg" alt="" width="28" height="28" class="h-7 w-7" />
+				<Fragment
+					set:html={logo.replace(
+						"<svg ",
+						'<svg class="logo h-7 w-7" width="28" height="28" aria-hidden="true" focusable="false" ',
+					)}
+				/>
 				<span class="hidden text-lg font-bold tracking-tight sm:inline">Jonghak Seo</span>
 			</a>
 			<nav

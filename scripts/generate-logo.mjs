@@ -3,7 +3,7 @@
 // of slightly clear glass with a lit edge, to sit with the site's Liquid Glass.
 // Two forms share one palette. The hexagon is the logo and the favicon; the same corner cropped to a
 // rounded square, with a larger creature, is the app icon.
-// Writes public/icon.svg, favicon.ico, apple-touch-icon.png, 192x192.png, 512x512.png, lost.svg (the 404 page),
+// Writes public/icon.svg (and its copy src/assets/logo.svg, which the header inlines), favicon.ico, apple-touch-icon.png, 192x192.png, 512x512.png, lost.svg (the 404 page),
 // the theme colour in public/manifest.webmanifest, and docs/logo-palettes.html, a sheet of every palette below.
 // Run: node scripts/generate-logo.mjs
 import { readFile, writeFile } from "node:fs/promises";
@@ -243,7 +243,7 @@ function creature(p, id, scale, y, tumbled = false) {
 			],
 		)}</linearGradient>` +
 		mask(`${id}-inside`, `<g fill="#fff" stroke="#fff">${shape}</g>`) +
-		`<g transform="translate(32 ${n(y)}) scale(${scale}) ${pivot}">` +
+		`<g class="logo-creature"><g transform="translate(32 ${n(y)}) scale(${scale}) ${pivot}">` +
 		// the shadow it casts on the room behind it
 		`<g transform="translate(1.4 2.6)" fill="${SHADE}" stroke="${SHADE}" opacity=".2" filter="url(#${id}-soft)">${shape}</g>` +
 		`<g fill="${body}" stroke="${body}">${shape}</g>` +
@@ -251,12 +251,12 @@ function creature(p, id, scale, y, tumbled = false) {
 		`<g fill="${p.eye}"><ellipse cx="24.5" cy="24.5" rx="2.9" ry="3.8"/><ellipse cx="39.5" cy="24.5" rx="2.9" ry="3.8"/></g>` +
 		// a catch of light in each eye
 		'<g fill="#fff" opacity=".92"><circle cx="25.7" cy="22.7" r="1"/><circle cx="40.7" cy="22.7" r="1"/></g>' +
-		"</g>"
+		"</g></g>"
 	);
 }
 
 function shadow(p, id, scale, y) {
-	return `<ellipse cx="32" cy="${n(y + 22 * scale)}" rx="${n(19 * scale)}" ry="${n(5.2 * scale)}" fill="${SHADE}" opacity="${n(p.shadow + 0.08)}" filter="url(#${id}-soft)"/>`;
+	return `<ellipse class="logo-shadow" cx="32" cy="${n(y + 22 * scale)}" rx="${n(19 * scale)}" ry="${n(5.2 * scale)}" fill="${SHADE}" opacity="${n(p.shadow + 0.08)}" filter="url(#${id}-soft)"/>`;
 }
 
 /** The logo: the room as a hexagon of three slabs of glass. `id` keeps ids apart when several marks share a page. */
@@ -279,7 +279,7 @@ function hexagonMark(p, id, tumbled = false) {
 		);
 	return (
 		defs +
-		`<g opacity="${GLASS}">${Object.entries(PLANES)
+		`<g class="logo-room"><g opacity="${GLASS}">${Object.entries(PLANES)
 			.map(([key, points]) => slab(points, `url(#${id}-${key})`))
 			.join("")}</g>` +
 		// soft light pooled inside the glass: under the top edges, and where it leaves at the sides and bottom
@@ -293,6 +293,7 @@ function hexagonMark(p, id, tumbled = false) {
 		// the crisp lit edge
 		`<rect width="64" height="64" fill="url(#${id}-edge)" mask="url(#${id}-band)"/>` +
 		shadow(p, id, scale, y) +
+		"</g>" +
 		creature(p, id, scale, y, tumbled)
 	);
 }
@@ -375,6 +376,8 @@ const appRounded = svg(ROUNDED_BOX, appIcon(chosen, "app"));
 const appSquare = svg("0 0 64 64", appIcon(chosen, "app", false));
 
 await writeFile("public/icon.svg", logo);
+// The header draws the same mark inline, so its parts can move (see "Logo" in global.css).
+await writeFile("src/assets/logo.svg", logo);
 await writeFile(
 	"public/favicon.ico",
 	ico(await Promise.all([16, 32, 48].map(async (size) => ({ size, data: await png(logo, size) })))),
