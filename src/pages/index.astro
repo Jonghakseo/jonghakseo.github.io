@@ -14,13 +14,17 @@ const MAX_POSTS = 5;
 const allPosts = await getCollection("post");
 const mainPosts = getMainPosts(allPosts);
 const [featured, ...recentPosts] = sortMDByDate(mainPosts).slice(0, MAX_POSTS);
-const featuredDate = featured ? (featured.data.updatedDate ?? featured.data.publishDate) : undefined;
+const featuredDate = featured
+	? (featured.data.updatedDate ?? featured.data.publishDate)
+	: undefined;
 ---
 
 <PageLayout meta={{ title: "Home" }}>
 	<section>
 		<GlassPanel client:load radius={32} className="hero-glass">
-			<div class="flex flex-col gap-5 px-6 py-7 sm:flex-row sm:items-center sm:gap-7 sm:px-10 sm:py-8">
+			<div
+				class="flex flex-col gap-5 px-6 py-7 sm:flex-row sm:items-center sm:gap-7 sm:px-10 sm:py-8"
+			>
 				<Image
 					src={meImg}
 					alt="Jonghak Seo's photo"
@@ -34,7 +38,8 @@ const featuredDate = featured ? (featured.data.updatedDate ?? featured.data.publ
 						Hi, I'm Jonghak Seo
 					</h1>
 					<p class="leading-relaxed text-muted">
-						An Engineering Manager in Seoul, building teams and tools that solve practical problems with AI and the web.
+						An Engineering Manager in Seoul, solving practical problems through people, trust, and
+						the synergy between them.
 					</p>
 					<div class="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1">
 						<SocialList />
@@ -91,7 +96,6 @@ const featuredDate = featured ? (featured.data.updatedDate ?? featured.data.publ
 			}
 		</ul>
 	</section>
-
 </PageLayout>
 
 <style>
