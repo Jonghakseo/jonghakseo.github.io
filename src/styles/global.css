@@ -18,6 +18,7 @@
 		--theme-accent: 351deg 66% 48%;
 		--theme-accent-2: 0deg 0% 7%;
 		--theme-quote: 351deg 66% 48%;
+		--theme-muted: 215deg 10% 38%;
 	}
 
 	:root.dark {
@@ -28,6 +29,7 @@
 		--theme-accent: 159deg 64% 45%;
 		--theme-accent-2: 0deg 0% 93%;
 		--theme-quote: 102deg 100% 86%;
+		--theme-muted: 220deg 6% 66%;
 	}
 
 	html {
@@ -35,7 +37,7 @@
 	}
 
 	html body {
-		@apply mx-auto flex min-h-screen max-w-5xl flex-col bg-bgColor px-8 pt-16 font-normal text-textColor antialiased;
+		@apply mx-auto flex min-h-screen max-w-5xl flex-col bg-bgColor px-4 pt-4 font-normal text-textColor antialiased sm:px-8 sm:pt-6;
 		font-family: WantedSans, sans-serif;
 	}
 
@@ -50,5 +52,179 @@
 		left: 0;
 		width: 100%;
 		height: 100%;
+	}
+}
+
+/* ───────────── Liquid Glass (glisse) ───────────── */
+
+@layer base {
+	:root {
+		/* glisse accent colours follow the site's theme */
+		--lg-fill: hsl(var(--theme-accent));
+	}
+}
+
+@layer components {
+	/* Soft colour field behind every page: glass needs something to bend and frost. */
+	.wallpaper {
+		position: fixed;
+		inset: 0;
+		z-index: -1;
+		pointer-events: none;
+	}
+	.wallpaper img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+	/* Fine grain over the scaled-up colour fields: dithers away banding and gives a paper-like finish. */
+	.wallpaper::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		background: url("/wallpaper/grain.png") repeat;
+		background-size: 128px 128px;
+	}
+	:root.dark .wallpaper::after {
+		opacity: 0.8;
+	}
+	.wallpaper .wallpaper-dark,
+	:root.dark .wallpaper .wallpaper-light {
+		display: none;
+	}
+	:root.dark .wallpaper .wallpaper-dark {
+		display: block;
+	}
+
+	/* Links in the header's glass bar. The current page sits on a faint inner pane. */
+	.nav-pill {
+		@apply rounded-full px-2 py-1.5 transition-colors min-[400px]:px-3;
+		color: hsl(var(--theme-text));
+	}
+	.nav-pill:hover {
+		background: rgb(127 127 127 / 0.14);
+	}
+	.nav-pill[data-active] {
+		@apply font-semibold;
+		color: hsl(var(--theme-accent-2));
+		background: rgb(127 127 127 / 0.18);
+	}
+
+	/* Small static chips (tags, buttons driven by page scripts). */
+	.glass-chip {
+		@apply inline-flex items-center rounded-full border text-sm transition-colors;
+		border-color: rgb(255 255 255 / 0.55);
+		background: rgb(255 255 255 / 0.45);
+		box-shadow:
+			inset 0 1px 0 rgb(255 255 255 / 0.7),
+			0 4px 14px rgb(0 0 0 / 0.06);
+		backdrop-filter: blur(14px) saturate(1.8);
+		-webkit-backdrop-filter: blur(14px) saturate(1.8);
+	}
+	:root.dark .glass-chip {
+		border-color: rgb(255 255 255 / 0.12);
+		background: rgb(255 255 255 / 0.08);
+		box-shadow:
+			inset 0 1px 0 rgb(255 255 255 / 0.12),
+			0 4px 14px rgb(0 0 0 / 0.25);
+	}
+	.glass-chip:hover {
+		background: rgb(255 255 255 / 0.7);
+	}
+	:root.dark .glass-chip:hover {
+		background: rgb(255 255 255 / 0.16);
+	}
+
+	/* Search dialog: a frosted sheet over the page. */
+	.search-dialog {
+		border: 1px solid rgb(255 255 255 / 0.5);
+		background: hsl(var(--theme-bg) / 0.72);
+		box-shadow: 0 24px 80px rgb(0 0 0 / 0.18);
+		backdrop-filter: blur(28px) saturate(1.8);
+		-webkit-backdrop-filter: blur(28px) saturate(1.8);
+	}
+	:root.dark .search-dialog {
+		border-color: rgb(255 255 255 / 0.1);
+	}
+	.search-dialog::backdrop {
+		background: rgb(0 0 0 / 0.12);
+		backdrop-filter: blur(6px);
+		-webkit-backdrop-filter: blur(6px);
+	}
+}
+
+@layer components {
+	/* A post card is one big link: the title's link stretches over the whole glass. */
+	.post-card-link::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		z-index: 1;
+		border-radius: inherit;
+	}
+	.post-card-link {
+		transition: color 160ms ease;
+	}
+	.post-card:hover .post-card-link {
+		color: hsl(var(--theme-accent));
+	}
+	.post-card:has(.post-card-link:focus-visible) {
+		outline: 2px solid hsl(var(--theme-accent));
+		outline-offset: 3px;
+	}
+	.post-card-link:focus-visible {
+		outline: none;
+	}
+}
+
+@layer components {
+	/* Article media and embeds sit on the article's glass. */
+	#post-content img {
+		border-radius: 16px;
+	}
+	#post-content pre {
+		border-radius: 16px;
+	}
+	#post-content > a.not-prose {
+		border-radius: 18px;
+		border-color: rgb(255 255 255 / 0.55);
+		background: rgb(255 255 255 / 0.45);
+		box-shadow:
+			inset 0 1px 0 rgb(255 255 255 / 0.6),
+			0 4px 16px rgb(0 0 0 / 0.05);
+	}
+	#post-content > a.not-prose:hover {
+		background: rgb(255 255 255 / 0.7);
+	}
+	:root.dark #post-content > a.not-prose {
+		border-color: rgb(255 255 255 / 0.1);
+		background: rgb(255 255 255 / 0.06);
+		box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08);
+	}
+	:root.dark #post-content > a.not-prose:hover {
+		background: rgb(255 255 255 / 0.12);
+	}
+	#post-content > a.not-prose img {
+		border-radius: 10px;
+	}
+}
+
+@layer components {
+	/* The header is the one glass that bends the live page (see Base.astro): thin and strongly bent,
+	   so what scrolls under it shows through. Its labels get a soft halo to stay legible over text. */
+	.lg-glass.glass-header {
+		--lg-glass-bend: 7;
+		--lg-glass-dispersion: 1.6;
+		--lg-blur: 2px;
+		--lg-glass: rgb(255 255 255 / 0.32);
+	}
+	:root.dark .lg-glass.glass-header {
+		--lg-glass: rgb(30 30 34 / 0.38);
+	}
+	.glass-header :is(a, span) {
+		text-shadow: 0 0 10px rgb(255 255 255 / 0.85);
+	}
+	:root.dark .glass-header :is(a, span) {
+		text-shadow: 0 0 10px rgb(0 0 0 / 0.7);
 	}
 }

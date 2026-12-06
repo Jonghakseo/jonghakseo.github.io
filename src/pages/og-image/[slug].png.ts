@@ -82,7 +82,11 @@ export async function GET({ params: { slug } }: APIContext) {
 			month: "long",
 		},
 	);
-	const svg = await satori(markup(title, postDate), ogOptions);
+	// satori-html returns a VNode, which satori accepts at runtime; its types expect a React node.
+	const svg = await satori(
+		markup(title, postDate) as unknown as Parameters<typeof satori>[0],
+		ogOptions,
+	);
 	const png = new Uint8Array(new Resvg(svg).render().asPng());
 	return new Response(png, {
 		headers: {

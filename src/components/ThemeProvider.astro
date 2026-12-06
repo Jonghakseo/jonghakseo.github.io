@@ -10,6 +10,8 @@
 	function setTheme(theme) {
 		const colorThemeMetaTag = document.querySelector("meta[name='theme-color']");
 		document.documentElement.classList.toggle("dark", theme === "dark");
+		// Liquid Glass (glisse) reads its appearance from data-theme
+		document.documentElement.dataset.theme = theme;
 		const bgColour = getComputedStyle(document.body).getPropertyValue("--theme-bg");
 
 		colorThemeMetaTag.setAttribute("content", `hsl(${bgColour})`);
@@ -24,7 +26,7 @@
 	// View Transitions hook to restore theme mode
 	document.addEventListener("astro:after-swap", () => setTheme(getUserPref()));
 
-	// listen for theme-change custom event, fired in src/components/ThemeToggle.astro
+	// listen for theme-change custom event, fired in src/components/glass/HeaderActions.tsx
 	document.addEventListener("theme-change", (e) => {
 		setTheme(e.detail.theme);
 	});
