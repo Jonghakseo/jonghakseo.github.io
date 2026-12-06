@@ -2,10 +2,10 @@
 // The room is the hexagon of an isometric cube read from the inside: two walls and a floor.
 // Two forms share one palette. The hexagon is the logo and the favicon; the same corner cropped to a
 // rounded square, with a larger creature, is the app icon.
-// Writes public/icon.svg, favicon.ico, apple-touch-icon.png, 192x192.png, 512x512.png
-// and docs/logo-palettes.html, a sheet of every palette below.
+// Writes public/icon.svg, favicon.ico, apple-touch-icon.png, 192x192.png, 512x512.png, lost.svg (the 404 page),
+// the theme colour in public/manifest.webmanifest, and docs/logo-palettes.html, a sheet of every palette below.
 // Run: node scripts/generate-logo.mjs
-import { writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import sharp from "sharp";
 
 // The palette in use. Change this name and run the script to recolour the mark.
@@ -169,9 +169,11 @@ function gradients(id, p) {
 }
 
 // The creature is drawn in its own 64 unit box, then scaled about (32, 34) and moved to height y.
-function creature(p, scale, y) {
+// Tumbled, it is turned about its middle until it lies on its side.
+function creature(p, scale, y, tumbled = false) {
+	const pivot = tumbled ? "rotate(-104) translate(-32 -33)" : "translate(-32 -34)";
 	return (
-		`<g transform="translate(32 ${n(y)}) scale(${scale}) translate(-32 -34)">` +
+		`<g transform="translate(32 ${n(y)}) scale(${scale}) ${pivot}">` +
 		`<g fill="${p.body}" stroke="${p.body}"><rect x="6" y="12" width="52" height="24" rx="12"/>` +
 		`<path d="M23.5 30L21.5 48.5M40.5 30L42.5 48.5" fill="none" stroke-width="10.5" stroke-linecap="round"/></g>` +
 		`<g fill="${p.eye}"><ellipse cx="24.5" cy="24.5" rx="2.9" ry="3.8"/><ellipse cx="39.5" cy="24.5" rx="2.9" ry="3.8"/></g></g>`
@@ -183,7 +185,7 @@ function shadow(p, scale, y) {
 }
 
 /** The logo: the room as a hexagon. `id` keeps gradient ids apart when several marks share a page. */
-function hexagonMark(p, id) {
+function hexagonMark(p, id, tumbled = false) {
 	const scale = 0.6;
 	const y = 35;
 	return (
@@ -192,7 +194,7 @@ function hexagonMark(p, id) {
 		plane(RIGHT_WALL, `url(#${id}-r)`) +
 		plane(FLOOR, `url(#${id}-f)`) +
 		shadow(p, scale, y) +
-		creature(p, scale, y)
+		creature(p, scale, y, tumbled)
 	);
 }
 
@@ -258,6 +260,14 @@ await writeFile(
 await writeFile("public/apple-touch-icon.png", await png(appSquare, 180));
 await writeFile("public/192x192.png", await png(appRounded, 192));
 await writeFile("public/512x512.png", await png(appRounded, 512));
+// The 404 page shows the creature fallen over.
+await writeFile("public/lost.svg", svg(HEXAGON_BOX, hexagonMark(chosen, "lost", true)));
+
+// The colour a browser gives its own bars around the installed site: the floor of the room.
+const manifestPath = "public/manifest.webmanifest";
+const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
+manifest.theme_color = chosen.floor[0];
+await writeFile(manifestPath, `${JSON.stringify(manifest, null, "\t")}\n`);
 
 // ---- The palette sheet ----
 const use = (id, size, viewBox = "0 0 64 64") =>
