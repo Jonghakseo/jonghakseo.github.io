@@ -3,7 +3,7 @@ import type { MarkdownHeading } from "astro";
 
 import { generateToc } from "src/utils/generateToc";
 import TOCHeading from "./TOCHeading.astro";
-import GlassPanel from "../glass/GlassPanel";
+import Panel from "../Panel.astro";
 
 interface Props {
 	headings: Array<MarkdownHeading>;
@@ -18,7 +18,7 @@ const toc = generateToc(headings);
 	aria-label="Table of Contents"
 	class="toc sticky top-28 order-2 hidden max-h-[calc(100vh-8rem)] w-60 shrink-0 lg:block"
 >
-	<GlassPanel radius={24} variant="regular">
+	<Panel class="rounded-3xl">
 		<div class="max-h-[calc(100vh-8rem)] overflow-y-auto px-5 py-5">
 			<ul>
 				{toc.map((heading) => (
@@ -26,5 +26,5 @@ const toc = generateToc(headings);
 				))}
 			</ul>
 		</div>
-	</GlassPanel>
+	</Panel>
 </aside>

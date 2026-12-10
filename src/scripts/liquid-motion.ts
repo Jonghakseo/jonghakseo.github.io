@@ -1,12 +1,13 @@
 /**
- * The motion of the site's Liquid Glass: glass that answers a press like gel, light that follows
- * the pointer, a header that condenses as the page scrolls, and a post card that becomes its
- * article's heading. (The header's tab bar, with its lens, is glisse's: see HeaderNav.tsx.)
+ * The motion of what stands beside the site's Liquid Glass: panels that answer a press like gel,
+ * light that follows the pointer, a header that condenses as the page scrolls, and a post card that
+ * becomes its article's heading. (The glass itself, the header's buttons and its tab bar's lens, is
+ * Liquid Glass UI's and moves by its own springs: see src/components/glass/HeaderBar.tsx.)
  *
  * Whatever can be is left to CSS (see global.css), which runs it off this thread: a press and its
  * release, the header's spring. Script drives a spring only for a mouse's drag, on `scale` and
  * `translate`, in one animation frame loop that stops when every spring is at rest.
- * With `prefers-reduced-motion`, glass keeps its light and colour changes and stops moving.
+ * With `prefers-reduced-motion`, panels keep their light and colour changes and stop moving.
  *
  * Loaded once from Base.astro. The listeners are on the document, so they outlive page swaps.
  */
@@ -104,14 +105,14 @@ const round = (value: number, digits: number) => Number(value.toFixed(digits));
 
 // ───────────── Light under the pointer ─────────────
 
-/** Glass that lights up where the pointer is: its ::after reads --lg-x and --lg-y (see global.css). */
+/** Panels that light up where the pointer is: their ::after reads --light-x and --light-y (see global.css). */
 const LIT = "[data-jelly], [data-glow]";
 
 function light(el: HTMLElement, clientX: number, clientY: number) {
 	const box = el.getBoundingClientRect();
 	if (!box.width || !box.height) return;
-	el.style.setProperty("--lg-x", `${round(((clientX - box.left) / box.width) * 100, 1)}%`);
-	el.style.setProperty("--lg-y", `${round(((clientY - box.top) / box.height) * 100, 1)}%`);
+	el.style.setProperty("--light-x", `${round(((clientX - box.left) / box.width) * 100, 1)}%`);
+	el.style.setProperty("--light-y", `${round(((clientY - box.top) / box.height) * 100, 1)}%`);
 }
 
 let hover: PointerEvent | null = null;
@@ -350,8 +351,8 @@ document.addEventListener("keydown", (event) => {
 	if (!el || !el.offsetWidth || !el.offsetHeight) return;
 	if ("pressed" in el.dataset || "dragging" in el.dataset) return;
 	const [width, height] = [el.offsetWidth, el.offsetHeight];
-	el.style.setProperty("--lg-x", "50%");
-	el.style.setProperty("--lg-y", "50%");
+	el.style.setProperty("--light-x", "50%");
+	el.style.setProperty("--light-y", "50%");
 	hold(el, width, height, GROW.mouse);
 	setTimeout(() => letGo(el, width, height), HELD);
 });

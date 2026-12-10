@@ -1,5 +1,5 @@
 ---
-import GlassPanel from "./glass/GlassPanel";
+import Panel from "./Panel.astro";
 ---
 
 <script>
@@ -31,9 +31,9 @@ import GlassPanel from "./glass/GlassPanel";
 </script>
 
 <section aria-label="Comments" class="mt-6">
-	<GlassPanel radius={28} variant="regular">
+	<Panel>
 		<div class="px-3 py-4 sm:px-8 sm:py-6">
 			<div id="comments" class="min-h-[12rem]"></div>
 		</div>
-	</GlassPanel>
+	</Panel>
 </section>

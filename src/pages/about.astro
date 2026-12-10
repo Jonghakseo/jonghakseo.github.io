@@ -3,7 +3,7 @@ import { Image } from "astro:assets";
 
 import PageLayout from "@/layouts/Base";
 import meImg from "@/assets/me.jpeg";
-import GlassPanel from "@/glass/GlassPanel";
+import Panel from "@/components/Panel";
 import SocialList from "@/components/SocialList";
 import { Icon } from "astro-icon/components";
 
@@ -109,7 +109,7 @@ const openSource = [
 	<h1 class="sr-only">About</h1>
 
 	<!-- Profile -->
-	<GlassPanel radius={32} variant="regular">
+	<Panel class="rounded-[32px]">
 		<div class="flex flex-col items-center gap-6 px-6 py-8 text-center sm:flex-row sm:items-center sm:gap-8 sm:px-10 sm:text-start">
 			<Image
 				src={meImg}
@@ -126,7 +126,7 @@ const openSource = [
 				</div>
 				<div class="flex justify-center sm:justify-start">
 					<div class="resume-group">
-						<span class="flex items-center gap-1.5 pe-2.5 ps-3.5 text-muted">
+						<span class="flex items-center gap-1.5 ps-3.5 pe-2.5 text-muted">
 							<Icon name="mdi:file-document-outline" class="h-4 w-4" aria-hidden="true" />
 							Resume
 						</span>
@@ -156,12 +156,12 @@ const openSource = [
 				</div>
 			</div>
 		</div>
-	</GlassPanel>
+	</Panel>
 
 	<!-- Introduction -->
 	<section class="mt-10">
 		<h2 class="title mb-3 px-1 text-xl">Introduction</h2>
-		<GlassPanel radius={28} variant="regular">
+		<Panel>
 			<div class="flex flex-col gap-3 px-6 py-6 leading-relaxed sm:px-10 sm:py-8">
 				<p>Hi, I'm Jonghak Seo (Jong).</p>
 				<p>
@@ -177,13 +177,13 @@ const openSource = [
 					feedback until they become part of daily work.
 				</p>
 			</div>
-		</GlassPanel>
+		</Panel>
 	</section>
 
 	<!-- Experience -->
 	<section class="mt-10">
 		<h2 class="title mb-3 px-1 text-xl">Experience</h2>
-		<GlassPanel radius={28} variant="regular">
+		<Panel>
 			<div class="flex flex-col gap-8 px-6 py-6 sm:px-10 sm:py-8">
 				{experience.map(({ company, href, note, roles }) => (
 					<div>
@@ -207,7 +207,7 @@ const openSource = [
 								<li class="timeline-item">
 									<div class="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
 										<strong class="font-semibold">{title}</strong>
-										<span class="tabular-nums shrink-0 text-xs font-medium text-muted">
+										<span class="shrink-0 text-xs font-medium text-muted tabular-nums">
 											{period}
 										</span>
 									</div>
@@ -218,7 +218,7 @@ const openSource = [
 					</div>
 				))}
 			</div>
-		</GlassPanel>
+		</Panel>
 	</section>
 
 	<!-- Selected Work -->
@@ -227,13 +227,13 @@ const openSource = [
 		<ul class="grid gap-4 sm:grid-cols-2">
 			{selectedWork.map(({ title, badge, desc }) => (
 				<li class="flex">
-					<GlassPanel radius={22} variant="regular" className="w-full">
+					<Panel class="w-full rounded-[22px]">
 						<div class="flex h-full flex-col gap-2 px-5 py-5">
 							<span class="about-badge">{badge}</span>
 							<strong class="font-semibold text-accent-2">{title}</strong>
 							<p class="text-sm leading-relaxed text-muted">{desc}</p>
 						</div>
-					</GlassPanel>
+					</Panel>
 				</li>
 			))}
 		</ul>
@@ -245,21 +245,21 @@ const openSource = [
 		<ul class="grid gap-4 sm:grid-cols-2">
 			{openSource.map(({ title, href, badge, desc }) => (
 				<li class="flex">
-					<GlassPanel client:visible interactive radius={22} className="post-card w-full">
+					<Panel interactive class="post-card w-full rounded-[22px]">
 						<div class="flex h-full flex-col gap-2 px-5 py-5">
 							<span class="about-badge">{badge}</span>
 							<a
 								href={href}
 								target="_blank"
 								rel="noopener noreferrer"
-								class="post-card-link break-words font-semibold text-accent-2"
+								class="post-card-link font-semibold break-words text-accent-2"
 								draggable="false"
 							>
 								{title} ↗
 							</a>
 							<p class="text-sm leading-relaxed text-muted">{desc}</p>
 						</div>
-					</GlassPanel>
+					</Panel>
 				</li>
 			))}
 		</ul>
@@ -267,6 +267,8 @@ const openSource = [
 </PageLayout>
 
 <style>
+	@reference "../styles/global.css";
+
 	.resume-group {
 		@apply inline-flex items-center rounded-full bg-black/[0.04] text-sm ring-1 ring-black/10;
 	}

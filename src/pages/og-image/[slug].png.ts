@@ -1,10 +1,10 @@
 import type { APIContext, GetStaticPaths } from "astro";
-import { getCollection, getEntryBySlug } from "astro:content";
+import { getEntry } from "astro:content";
 import satori, { type SatoriOptions } from "satori";
 import { html } from "satori-html";
 import { Resvg } from "@resvg/resvg-js";
 import { siteConfig } from "@/site-config";
-import { getFormattedDate } from "@/utils";
+import { getPosts, getFormattedDate } from "@/utils";
 
 import RobotoMono from "@/assets/roboto-mono-regular.ttf";
 import RobotoMonoBold from "@/assets/roboto-mono-700.ttf";
@@ -73,7 +73,7 @@ const markup = (title: string, pubDate: string) =>
 	</div>`;
 
 export async function GET({ params: { slug } }: APIContext) {
-	const post = await getEntryBySlug("post", slug!);
+	const post = await getEntry("post", slug!);
 	const title = post?.data.title ?? siteConfig.title;
 	const postDate = getFormattedDate(
 		post?.data.updatedDate ?? post?.data.publishDate ?? Date.now(),
@@ -97,7 +97,7 @@ export async function GET({ params: { slug } }: APIContext) {
 }
 
 export const getStaticPaths: GetStaticPaths = async () => {
-	const posts = await getCollection("post");
+	const posts = await getPosts();
 	// Exclude translation-only posts (those whose slug is referenced by another post's translationSlug)
 	const translationSlugs = new Set(
 		posts.filter((p) => p.data.translationSlug).map((p) => p.data.translationSlug!),

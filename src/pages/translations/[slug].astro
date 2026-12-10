@@ -1,10 +1,9 @@
 ---
 import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
-import { getCollection } from "astro:content";
-import { getTranslationSlugs } from "@/utils";
+import { getPosts, getTranslationSlugs } from "@/utils";
 
 export const getStaticPaths = (async () => {
-	const allPosts = await getCollection("post");
+	const allPosts = await getPosts();
 	const translationSlugs = getTranslationSlugs(allPosts);
 
 	// Only generate pages for translation posts (those whose slug is referenced by another post's translationSlug)

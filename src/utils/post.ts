@@ -1,4 +1,17 @@
-import type { CollectionEntry } from "astro:content";
+import { getCollection, type CollectionEntry } from "astro:content";
+
+/**
+ * Every post, in the order of their folders. Astro 5 hands a collection back in no promised order,
+ * and what is told apart by that order alone (posts of one day, tags with one count) would change
+ * from build to build.
+ */
+export async function getPosts() {
+	// "name/" sorts as the folders do on disk: "metaprogramming-ko" before "metaprogramming".
+	const key = (post: CollectionEntry<"post">) => `${post.slug}/`;
+	return (await getCollection("post")).sort((a, b) =>
+		key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0,
+	);
+}
 
 export function sortMDByDate(posts: Array<CollectionEntry<"post">>) {
 	return posts.sort((a, b) => {

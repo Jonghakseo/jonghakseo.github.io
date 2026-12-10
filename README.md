@@ -4,13 +4,14 @@
 
 ## Stack
 
-- [Astro](https://astro.build/) 4 + TypeScript
-- [TailwindCSS](https://tailwindcss.com/)
+- [Astro](https://astro.build/) 5 + TypeScript
+- [Tailwind CSS](https://tailwindcss.com/) 4
+- React 19 + [Liquid Glass UI](https://liquidglass.onemorethink.dev/docs) (헤더의 유리 버튼과 탭바)
 - Content Collections (MD / MDX)
 - [Pagefind](https://pagefind.app/) 정적 검색
 - [Satori](https://github.com/vercel/satori) 기반 OG 이미지 자동 생성
 
-`@astrojs/sitemap`은 Astro 4와 호환되는 `3.2.1`로 고정합니다. 최신 3.x는 이 프로젝트의 Astro 버전에 없는 라우트 훅을 사용하므로 Astro 업그레이드와 함께 검토해야 합니다.
+Liquid Glass UI는 npm 패키지가 아니라 파일을 복사해 쓰는 키트입니다. `src/components/liquid-glass/`에 원본 그대로 들어 있으며 고치지 않습니다. 키트가 쓰는 `@ui-sdk/core`·`@ui-sdk/react`는 베타라서 키트가 지정한 버전에 고정합니다.
 
 ## Commands
 
@@ -41,7 +42,7 @@ src/
 public/             # 정적 자산 (favicon, fonts, resume 등)
 ```
 
-주요 설정 파일: `astro.config.ts` (도메인·마크다운 플러그인), `src/content/config.ts` (포스트 스키마), `tailwind.config.ts`
+주요 설정 파일: `astro.config.ts` (도메인·마크다운 플러그인), `src/content/config.ts` (포스트 스키마), `src/styles/global.css` (Tailwind 테마), `tailwind.config.mts` (typography 플러그인 설정)
 
 ## Writing a post
 

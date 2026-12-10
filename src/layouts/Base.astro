@@ -1,8 +1,5 @@
 ---
-import { ViewTransitions } from "astro:transitions";
-// Liquid Glass styles in the first paint, before the islands hydrate. Imported before the site CSS so it wins ties.
-import "glisse/styles.css";
-
+import { ClientRouter } from "astro:transitions";
 import type { SiteMeta } from "@/data/types";
 import BaseHead from "@/components/BaseHead";
 import ThemeProvider from "@/components/ThemeProvider";
@@ -38,7 +35,7 @@ const {
 			articleModifiedDate={articleModifiedDate}
 			ogLocale={ogLocale}
 		/>
-		<ViewTransitions />
+		<ClientRouter />
 	</head>
 	<body>
 		<ThemeProvider />
@@ -48,8 +45,7 @@ const {
 		</div>
 		<SkipLink />
 		<Header />
-		{/* Bending the live page is an SVG filter per glass, and a page of cards scrolls slowly with it. Only the header bends; the glass in main keeps its frost and lit rim. */}
-		<main id="main" data-glisse-refraction="off">
+		<main id="main">
 			<slot />
 		</main>
 		<Footer />
@@ -57,6 +53,6 @@ const {
 </html>
 
 <script>
-	// Springs, pointer light, and morphing for the glass. Runs once and outlives page swaps.
+	// Springs, pointer light, and morphing for the panels. Runs once and outlives page swaps.
 	import "../scripts/liquid-motion";
 </script>

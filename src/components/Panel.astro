@@ -1,0 +1,31 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+interface Props extends HTMLAttributes<"div"> {
+	/**
+	 * Answers a press like gel, for a panel the reader clicks (a post card): it grows, stretches
+	 * after a drag and wobbles back, and lights up under the pointer. The motion is the site's own
+	 * (src/scripts/liquid-motion.ts).
+	 */
+	interactive?: boolean;
+	/** Lights up under the pointer. An interactive panel does already. */
+	glow?: boolean;
+}
+
+const { class: className, interactive = false, glow = false, ...rest } = Astro.props;
+---
+
+{/*
+	A frosted panel for content: an article, a post card, the comments. Liquid Glass UI keeps its
+	WebGL glass for controls, where what scrolls behind shows through, and says a panel is a plain
+	element. This one is CSS, drawn to match the kit's card (see "Panels" in global.css), and needs
+	no script to show.
+*/}
+<div
+	class:list={["glass-panel", className]}
+	data-jelly={interactive ? "" : undefined}
+	data-glow={glow ? "" : undefined}
+	{...rest}
+>
+	<slot />
+</div>

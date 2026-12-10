@@ -1,54 +1,13 @@
 ---
 import Search from "../Search.astro";
-import GlassPanel from "../glass/GlassPanel";
-import HeaderActions from "../glass/HeaderActions";
-import HeaderNav from "../glass/HeaderNav";
+import HeaderBar from "../glass/HeaderBar";
 import { menuLinks } from "@/site-config";
-import logo from "@/assets/logo.svg?raw";
 
 const url = new URL(Astro.request.url);
 ---
 
-<script>
-	// The header persists across view transitions, so keep its home link in step with the page.
-	// (The tab bar keeps its own selection: see HeaderNav.tsx.)
-	function markHomeLink() {
-		const home = document.querySelector("#main-header a.logo-link");
-		if (window.location.pathname === "/") home?.setAttribute("aria-current", "page");
-		else home?.removeAttribute("aria-current");
-	}
-	document.addEventListener("astro:page-load", markHomeLink);
-</script>
-
-{/*
-	As iOS 26 lays a bar out: pieces of glass that float apart, not one bar across the page.
-	Only the tab bar bends the page behind it. Bending is a filter pass per piece of glass on every
-	frame of a scroll, so the logo and the buttons keep to frost (data-glisse-refraction="off").
-*/}
+{/* Pieces of Liquid Glass that float apart: see HeaderBar.tsx. It outlives page swaps. */}
 <header id="main-header" class="sticky top-3 z-40 mb-10 sm:top-4 sm:mb-16" transition:persist>
-	<div class="flex items-center gap-2">
-		<div class="shrink-0" data-glisse-refraction="off">
-			<GlassPanel client:load radius={999} className="header-glass">
-				<a
-					href="/"
-					class="logo-link flex h-10 items-center gap-2 px-1.5 sm:pe-4 sm:ps-2.5"
-					aria-label="Jonghak Seo — Home"
-					aria-current={url.pathname === "/" ? "page" : false}
-				>
-					<Fragment
-						set:html={logo.replace(
-							"<svg ",
-							'<svg class="logo h-7 w-7" width="28" height="28" aria-hidden="true" focusable="false" ',
-						)}
-					/>
-					<span class="hidden text-lg font-bold tracking-tight sm:inline">Jonghak Seo</span>
-				</a>
-			</GlassPanel>
-		</div>
-		<HeaderNav client:load links={menuLinks} path={url.pathname} />
-		<div class="ms-auto" data-glisse-refraction="off">
-			<HeaderActions client:load />
-		</div>
-	</div>
+	<HeaderBar client:load links={menuLinks} path={url.pathname} />
 	<Search />
 </header>

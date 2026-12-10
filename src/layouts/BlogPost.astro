@@ -4,7 +4,7 @@ import type { CollectionEntry } from "astro:content";
 import BaseLayout from "./Base.astro";
 import BlogHero from "@/components/blog/Hero";
 import TOC from "@/components/blog/TOC";
-import GlassPanel from "@/glass/GlassPanel";
+import Panel from "@/components/Panel";
 import ToTopButton from "@/glass/ToTopButton";
 
 interface Props {
@@ -295,8 +295,8 @@ const targetLang = lang === "ko" ? "en" : "ko";
 >
 	<div class="gap-x-8 lg:flex lg:items-start">
 		{!!headings.length && <TOC headings={headings} />}
-		<article class="min-w-0 flex-grow break-words" data-pagefind-body>
-			<GlassPanel radius={32} variant="regular" className="article-glass">
+		<article class="min-w-0 grow break-words" data-pagefind-body>
+			<Panel class="article-glass rounded-[32px]">
 				<div class="mx-auto max-w-[50rem] px-5 py-8 sm:px-10 sm:py-12">
 					<div id="blog-hero">
 						<BlogHero content={post} />
@@ -316,18 +316,18 @@ const targetLang = lang === "ko" ? "en" : "ko";
 					)}
 					<div
 						id="post-content"
-						class="prose-m prose prose-cactus mt-10 max-w-none prose-headings:font-semibold prose-headings:text-accent-2 prose-headings:before:absolute prose-headings:before:-ms-4 prose-headings:before:text-accent prose-headings:before:content-['#'] prose-th:before:content-none"
+						class="prose-m prose mt-10 max-w-none prose-cactus prose-headings:font-semibold prose-headings:text-accent-2 prose-headings:before:absolute prose-headings:before:-ms-4 prose-headings:before:text-accent prose-headings:before:content-['#'] prose-th:before:content-none"
 					>
 						<slot />
 					</div>
 				</div>
-			</GlassPanel>
+			</Panel>
 			<slot name="comments" />
 		</article>
 	</div>
 	<div
 		id="to-top-btn"
-		class="to-top fixed bottom-6 end-4 z-40 sm:bottom-8 sm:end-8"
+		class="to-top fixed end-4 bottom-6 z-40 sm:end-8 sm:bottom-8"
 		data-show="false"
 	>
 		<ToTopButton client:idle />

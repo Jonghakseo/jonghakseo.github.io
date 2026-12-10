@@ -1,14 +1,13 @@
 ---
 import type { Page, GetStaticPaths } from "astro";
 import type { CollectionEntry } from "astro:content";
-import { getCollection } from "astro:content";
 import PageLayout from "@/layouts/Base";
 import PostPreview from "@/components/blog/PostPreview";
 import Pagination from "@/components/Paginator";
-import { getUniqueTags, sortMDByDate, getMainPosts } from "@/utils";
+import { getPosts, getUniqueTags, sortMDByDate, getMainPosts } from "@/utils";
 
 export const getStaticPaths = (async ({ paginate }) => {
-	const allPosts = await getCollection("post");
+	const allPosts = await getPosts();
 	const mainPosts = getMainPosts(allPosts);
 	const allPostsByDate = sortMDByDate(mainPosts);
 	const uniqueTags = getUniqueTags(mainPosts);

@@ -1,10 +1,9 @@
 import rss from "@astrojs/rss";
-import { getCollection } from "astro:content";
 import { siteConfig } from "@/site-config";
-import { sortMDByDate, getMainPosts } from "@/utils";
+import { getPosts, sortMDByDate, getMainPosts } from "@/utils";
 
 export const GET = async () => {
-	const allPosts = await getCollection("post");
+	const allPosts = await getPosts();
 	const posts = sortMDByDate(getMainPosts(allPosts));
 
 	return rss({

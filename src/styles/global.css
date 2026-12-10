@@ -1,6 +1,24 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+/* Only the typography plugin's customisation lives in the JS config. */
+@config "../../tailwind.config.mts";
+
+/* Dark mode follows the .dark class ThemeProvider.astro puts on <html>. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+	/* https://tailwindcss.com/docs/theme: the site's colours, read from the variables below */
+	--color-bgColor: hsl(var(--theme-bg));
+	--color-textColor: hsl(var(--theme-text));
+	--color-link: hsl(var(--theme-link));
+	--color-accent: hsl(var(--theme-accent));
+	--color-accent-2: hsl(var(--theme-accent-2));
+	--color-quote: hsl(var(--theme-quote));
+	--color-muted: hsl(var(--theme-muted));
+	--font-sans:
+		WantedSans, ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
+		"Segoe UI Symbol", "Noto Color Emoji";
+}
 
 @font-face {
 	font-family: "WantedSans";
@@ -11,7 +29,6 @@
 @layer base {
 	:root {
 		color-scheme: light;
-		/* https://tailwindcss.com/docs/customizing-colors#using-css-variables */
 		--theme-bg: 0deg 0% 98%;
 		--theme-link: 172deg 18% 41%;
 		--theme-text: 203deg 11% 15%;
@@ -36,6 +53,12 @@
 		@apply scroll-smooth;
 	}
 
+	/* Tailwind 4's reset leaves buttons with the arrow cursor. */
+	button:not(:disabled),
+	[role="button"]:not(:disabled) {
+		cursor: pointer;
+	}
+
 	html body {
 		@apply mx-auto flex min-h-screen max-w-5xl flex-col bg-bgColor px-4 pt-4 font-normal text-textColor antialiased sm:px-8 sm:pt-6;
 		font-family: WantedSans, sans-serif;
@@ -55,14 +78,35 @@
 	}
 }
 
-/* ───────────── Liquid Glass (glisse) ───────────── */
-
-@layer base {
-	:root {
-		/* glisse accent colours follow the site's theme */
-		--lg-fill: hsl(var(--theme-accent));
+@layer components {
+	/* Underlined links, and page headings (from the Cactus theme). */
+	.cactus-link {
+		background-image: linear-gradient(
+			transparent,
+			transparent 5px,
+			hsl(var(--theme-text)) 5px,
+			hsl(var(--theme-text))
+		);
+		background-position: bottom;
+		background-repeat: repeat-x;
+		background-size: 100% 6px;
+	}
+	.cactus-link:hover {
+		background-image: linear-gradient(
+			transparent,
+			transparent 4px,
+			hsl(var(--theme-link)) 4px,
+			hsl(var(--theme-link))
+		);
+	}
+	.title {
+		@apply text-2xl font-semibold text-accent-2;
 	}
 }
+
+/* ───────────── Liquid Glass ─────────────
+   The glass itself is Liquid Glass UI (src/components/liquid-glass), drawn in WebGL2. Here: the
+   wallpaper it bends, and the plain surfaces that sit beside it. */
 
 @layer components {
 	/* Soft colour field behind every page: glass needs something to bend and frost. */
@@ -105,7 +149,6 @@
 			inset 0 1px 0 rgb(255 255 255 / 0.7),
 			0 4px 14px rgb(0 0 0 / 0.06);
 		backdrop-filter: blur(14px) saturate(1.8);
-		-webkit-backdrop-filter: blur(14px) saturate(1.8);
 	}
 	:root.dark .glass-chip {
 		border-color: rgb(255 255 255 / 0.12);
@@ -127,7 +170,6 @@
 		background: hsl(var(--theme-bg) / 0.72);
 		box-shadow: 0 24px 80px rgb(0 0 0 / 0.18);
 		backdrop-filter: blur(28px) saturate(1.8);
-		-webkit-backdrop-filter: blur(28px) saturate(1.8);
 	}
 	:root.dark .search-dialog {
 		border-color: rgb(255 255 255 / 0.1);
@@ -135,109 +177,109 @@
 	.search-dialog::backdrop {
 		background: rgb(0 0 0 / 0.12);
 		backdrop-filter: blur(6px);
-		-webkit-backdrop-filter: blur(6px);
 	}
 }
 
-@layer components {
-	/* A post card is one big link: the title's link stretches over the whole glass. */
-	.post-card-link::after {
-		content: "";
-		position: absolute;
-		inset: 0;
-		z-index: 1;
-		border-radius: inherit;
-	}
-	.post-card-link {
-		transition: color 160ms ease;
-	}
-	.post-card:hover .post-card-link {
-		color: hsl(var(--theme-accent));
-	}
-	.post-card:has(.post-card-link:focus-visible) {
-		outline: 2px solid hsl(var(--theme-accent));
-		outline-offset: 3px;
-	}
-	.post-card-link:focus-visible {
-		outline: none;
-	}
+/* Unlayered: these are told apart from Tailwind's utilities by what they select, and a rule in a
+   cascade layer loses to any utility, however specific it is. */
+
+/* A post card is one big link: the title's link stretches over the whole glass. */
+.post-card-link::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	border-radius: inherit;
+}
+.post-card-link {
+	transition: color 160ms ease;
+}
+.post-card:hover .post-card-link {
+	color: hsl(var(--theme-accent));
+}
+.post-card:has(.post-card-link:focus-visible) {
+	outline: 2px solid hsl(var(--theme-accent));
+	outline-offset: 3px;
+}
+.post-card-link:focus-visible {
+	outline: none;
+}
+
+/* Article media and embeds sit on the article's glass. */
+#post-content img {
+	border-radius: 16px;
+}
+#post-content pre {
+	border-radius: 16px;
+}
+#post-content > a.not-prose {
+	border-radius: 18px;
+	border-color: rgb(255 255 255 / 0.55);
+	background: rgb(255 255 255 / 0.45);
+	box-shadow:
+		inset 0 1px 0 rgb(255 255 255 / 0.6),
+		0 4px 16px rgb(0 0 0 / 0.05);
+}
+#post-content > a.not-prose:hover {
+	background: rgb(255 255 255 / 0.7);
+}
+:root.dark #post-content > a.not-prose {
+	border-color: rgb(255 255 255 / 0.1);
+	background: rgb(255 255 255 / 0.06);
+	box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08);
+}
+:root.dark #post-content > a.not-prose:hover {
+	background: rgb(255 255 255 / 0.12);
+}
+#post-content > a.not-prose img {
+	border-radius: 10px;
 }
 
 @layer components {
-	/* Article media and embeds sit on the article's glass. */
-	#post-content img {
-		border-radius: 16px;
-	}
-	#post-content pre {
-		border-radius: 16px;
-	}
-	#post-content > a.not-prose {
-		border-radius: 18px;
-		border-color: rgb(255 255 255 / 0.55);
-		background: rgb(255 255 255 / 0.45);
+	/* Panels: plain surfaces for content, drawn as the kit's GlassCard draws its glass (the same
+	   tint, saturation, line and shadow), without a canvas. See Panel.astro. The card's 3px frost is
+	   left out: the wallpaper behind a panel is a soft blur already, and every glass button would
+	   have to blur its picture of each panel that scrolls under it. */
+	.glass-panel {
+		--panel-pressed: rgb(236 236 240 / 0.85);
+		position: relative;
+		border: 1px solid transparent;
+		border-radius: 28px;
+		background: rgb(255 255 255 / 0.85);
 		box-shadow:
-			inset 0 1px 0 rgb(255 255 255 / 0.6),
-			0 4px 16px rgb(0 0 0 / 0.05);
+			0 16.5px 36px rgb(0 0 0 / 0.08),
+			0 26.4px 55.9px rgb(0 0 0 / 0.08);
+		backdrop-filter: saturate(1.5);
 	}
-	#post-content > a.not-prose:hover {
-		background: rgb(255 255 255 / 0.7);
+	:root.dark .glass-panel {
+		--panel-pressed: rgb(70 70 70 / 0.62);
+		border-color: rgb(255 255 255 / 0.45);
+		background: rgb(40 40 40 / 0.62);
 	}
-	:root.dark #post-content > a.not-prose {
-		border-color: rgb(255 255 255 / 0.1);
-		background: rgb(255 255 255 / 0.06);
-		box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08);
-	}
-	:root.dark #post-content > a.not-prose:hover {
-		background: rgb(255 255 255 / 0.12);
-	}
-	#post-content > a.not-prose img {
-		border-radius: 10px;
-	}
-}
 
-@layer components {
-	/* The header's tab bar is the one glass that bends the live page (see Header.astro): thin and
-	   strongly bent, so what scrolls under it shows through. The logo's glass and the buttons frost
-	   it instead. Labels get a soft halo to stay legible over text. */
-	#main-header .lg-glass.lg-tab-bar-glass {
-		--lg-glass-bend: 7;
-		--lg-glass-dispersion: 1.6;
-		--lg-blur: 2px;
-		--lg-glass: rgb(255 255 255 / 0.32);
-	}
-	:root.dark #main-header .lg-glass.lg-tab-bar-glass {
-		--lg-glass: rgb(30 30 34 / 0.38);
-	}
-	#main-header .lg-glass:is(.header-glass, .lg-button) {
-		--lg-blur: 10px;
-		--lg-glass: rgb(255 255 255 / 0.5);
-	}
-	:root.dark #main-header .lg-glass:is(.header-glass, .lg-button) {
-		--lg-glass: rgb(30 30 34 / 0.5);
-	}
-	#main-header :is(.logo-link span, .lg-tab-text) {
-		text-shadow: 0 0 10px rgb(255 255 255 / 0.85);
-	}
-	:root.dark #main-header :is(.logo-link span, .lg-tab-text) {
-		text-shadow: 0 0 10px rgb(0 0 0 / 0.7);
-	}
-	/* The tab bar, as tall as the buttons beside it, and narrower where the screen is. */
+	/* The header's tab bar: the track of the kit's tabs, frosted and tinted well past a panel's, so
+	   its labels read over whatever scrolls under it: a white picture on a dark page too. */
 	.header-nav {
-		--lg-tab-width: 64px;
-		--lg-tab-height: 32px;
-		font-size: 0.875rem;
+		background: rgb(255 255 255 / 0.75);
+		backdrop-filter: blur(10px) saturate(1.5);
 	}
-	@media (min-width: 640px) {
-		.header-nav {
-			--lg-tab-width: 78px;
-		}
+	:root.dark .header-nav {
+		background: rgb(24 24 27 / 0.78);
 	}
 }
 
-/* ───────────── Liquid Glass motion ─────────────
-   Springs driven by script are in src/scripts/liquid-motion.ts. Here: what the glass looks like
-   while it moves, and the springs CSS can run by itself. Only scale, translate and opacity move,
-   so nothing is laid out again. */
+/* Until its glass draws (and for good where WebGL2 is missing) a glass button keeps the kit's CSS
+   look. On a dark page that look is paler than the glass it becomes: here it is as dark, so the
+   header doesn't flash as it hydrates. (Not !important: the drawn glass must still clear it.) */
+:root.dark #main-header :is(a, button)[data-glass-host]:not([data-glass-ready]) {
+	border-color: rgb(255 255 255 / 0.1);
+	background-color: rgb(0 0 0 / 0.6);
+}
+
+/* ───────────── Motion ─────────────
+   The glass moves by itself (Liquid Glass UI's springs). Here: the motion of what stands beside it.
+   Springs driven by script are in src/scripts/liquid-motion.ts; the rest CSS runs by itself. Only
+   scale, translate and opacity move, so nothing is laid out again. */
 
 :root {
 	/* A spring let go: past its mark by a fifth, back under it, then at rest. */
@@ -306,13 +348,13 @@
 }
 
 /* ───────────── Jelly ─────────────
-   Glass that answers a press like gel (GlassPanel's `interactive`). The press and its release are
+   A panel that answers a press like gel (Panel's `interactive`). The press and its release are
    here, on `scale` alone, so the compositor runs them: no frame of a tap passes through script,
    which a phone may hold to half its screen's rate. The script says when (data-pressed,
    data-released) and how far this glass gives for its size (--jelly-*), and takes the glass over
    only while a mouse drags it (data-dragging). It lights up under the pointer, more so while
    pressed. */
-.lg-glass[data-jelly] {
+.glass-panel[data-jelly] {
 	touch-action: manipulation;
 	-webkit-tap-highlight-color: transparent;
 	-webkit-touch-callout: none;
@@ -322,17 +364,17 @@
 		background-color 200ms ease,
 		scale 200ms ease-out;
 }
-.lg-glass[data-jelly][data-pressed] {
+.glass-panel[data-jelly][data-pressed] {
 	scale: calc(1 + var(--jelly-grow, 0.015));
-	background-color: var(--lg-glass-active);
+	background-color: var(--panel-pressed);
 	transition:
 		background-color 0s,
 		scale 150ms cubic-bezier(0.2, 0.8, 0.3, 1);
 }
-.lg-glass[data-jelly][data-released] {
+.glass-panel[data-jelly][data-released] {
 	animation: jelly-release 720ms linear both;
 }
-.lg-glass[data-jelly][data-dragging] {
+.glass-panel[data-jelly][data-dragging] {
 	transition: background-color 200ms ease;
 }
 /* A spring let go from --jelly-from, with a kick that squeezes one axis as it swells the other
@@ -439,29 +481,38 @@
 			calc(1 + var(--jelly-from) * 0 + var(--jelly-wy) * 0);
 	}
 }
-.lg-glass:is([data-jelly], [data-glow])::after {
+/* Light under the pointer (the script writes where: --light-x, --light-y). */
+.glass-panel:is([data-jelly], [data-glow])::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	pointer-events: none;
+	opacity: 0;
+	transition: opacity 220ms ease-in-out;
 	background: radial-gradient(
-		circle 220px at var(--lg-x, 50%) var(--lg-y, 50%),
+		circle 220px at var(--light-x, 50%) var(--light-y, 50%),
 		rgb(255 255 255 / 0.3),
 		rgb(255 255 255 / 0.1) 55%,
 		transparent
 	);
 }
-:root.dark .lg-glass:is([data-jelly], [data-glow])::after {
+:root.dark .glass-panel:is([data-jelly], [data-glow])::after {
 	background: radial-gradient(
-		circle 220px at var(--lg-x, 50%) var(--lg-y, 50%),
+		circle 220px at var(--light-x, 50%) var(--light-y, 50%),
 		rgb(255 255 255 / 0.1),
 		rgb(255 255 255 / 0.04) 55%,
 		transparent
 	);
 }
 @media (hover: hover) and (pointer: fine) {
-	.lg-glass:is([data-jelly], [data-glow]):hover::after {
+	.glass-panel:is([data-jelly], [data-glow]):hover::after {
 		opacity: 0.75;
 	}
 }
-.lg-glass[data-jelly][data-pressed]::after {
+.glass-panel[data-jelly][data-pressed]::after {
 	opacity: 1;
+	transition-duration: 0s;
 }
 
 /* The header condenses towards its top edge as the page scrolls down, and opens out as it scrolls
@@ -653,6 +704,9 @@
 	#main-header[data-condensed] {
 		scale: 1;
 	}
+	.glass-panel[data-jelly][data-pressed] {
+		scale: 1;
+	}
 	.search-dialog,
 	.search-dialog[open],
 	.to-top,
@@ -669,9 +723,6 @@
 		animation: none;
 	}
 	.logo-link:active .logo {
-		scale: 1;
-	}
-	.lg-glass[data-jelly][data-pressed] {
 		scale: 1;
 	}
 	.glass-chip,

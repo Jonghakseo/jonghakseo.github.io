@@ -1,7 +1,7 @@
 import { defineConfig } from "astro/config";
 import fs from "fs";
 import mdx from "@astrojs/mdx";
-import tailwind from "@astrojs/tailwind";
+import tailwindcss from "@tailwindcss/vite";
 import react from "@astrojs/react";
 import sitemap from "@astrojs/sitemap";
 import icon from "astro-icon";
@@ -27,16 +27,13 @@ export default defineConfig({
 	integrations: [
 		mdx({}),
 		react(),
-		tailwind({
-			applyBaseStyles: false,
-		}),
 		sitemap({
 			filter: (page) => !page.includes("/translations/"),
 		}),
 		icon(),
 	],
 	vite: {
-		plugins: [rawFonts([".ttf", ".woff"])],
+		plugins: [tailwindcss(), rawFonts([".ttf", ".woff"])],
 		optimizeDeps: {
 			exclude: ["@resvg/resvg-js"],
 		},

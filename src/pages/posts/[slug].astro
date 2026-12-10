@@ -1,12 +1,11 @@
 ---
 import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
-import { getCollection } from "astro:content";
 import PostLayout from "@/layouts/BlogPost";
 import Comments from "@/components/Comments";
-import { getTranslationSlugs } from "@/utils";
+import { getPosts, getTranslationSlugs } from "@/utils";
 
 export const getStaticPaths = (async () => {
-	const blogEntries = await getCollection("post");
+	const blogEntries = await getPosts();
 	const translationSlugs = getTranslationSlugs(blogEntries);
 
 	// Only generate pages for main posts (exclude translation-only posts)

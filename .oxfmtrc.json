@@ -6,7 +6,7 @@
 	"tabWidth": 2,
 	"useTabs": true,
 	"sortPackageJson": false,
-	"sortTailwindcss": true,
+	"sortTailwindcss": { "stylesheet": "./src/styles/global.css" },
 	"astro": true,
 	"ignorePatterns": [
 		"*.min.js",
