@@ -3,6 +3,7 @@
    advance widths scaled to Wanted Sans's (size-adjust) and its ascent and descent made Wanted
    Sans's, so a line holds as many words and stands as tall. Once Wanted Sans is in, they are not
    used. A face whose font a device lacks is skipped, and the browser's own fallback takes over.
+   None holds text back while its font is found (font-display: swap).
 
    Three families, as each needs its own weights (a family whose faces cover different weights and
    scripts falls through to the next family for the script its best weight lacks):
@@ -13,6 +14,7 @@
    - Hangul on Android: Noto Sans CJK KR, 6% wider: scaled down. */
 @font-face {
 	font-family: "WantedSans Fallback";
+	font-display: swap;
 	src: local("Arial"), local("ArialMT");
 	font-weight: 100 449;
 	unicode-range: U+0000-001F, U+0021-009F, U+00A1-024F, U+2000-206F, U+20AC, U+2122;
@@ -23,6 +25,7 @@
 }
 @font-face {
 	font-family: "WantedSans Fallback";
+	font-display: swap;
 	src: local("Arial"), local("ArialMT");
 	font-weight: 100 449;
 	unicode-range: U+0020, U+00A0;
@@ -33,6 +36,7 @@
 }
 @font-face {
 	font-family: "WantedSans Fallback";
+	font-display: swap;
 	src: local("Arial"), local("ArialMT");
 	font-weight: 450 549;
 	unicode-range: U+0000-001F, U+0021-009F, U+00A1-024F, U+2000-206F, U+20AC, U+2122;
@@ -43,6 +47,7 @@
 }
 @font-face {
 	font-family: "WantedSans Fallback";
+	font-display: swap;
 	src: local("Arial"), local("ArialMT");
 	font-weight: 450 549;
 	unicode-range: U+0020, U+00A0;
@@ -53,6 +58,7 @@
 }
 @font-face {
 	font-family: "WantedSans Fallback";
+	font-display: swap;
 	src: local("Arial Bold"), local("Arial-BoldMT");
 	font-weight: 550 649;
 	unicode-range: U+0000-001F, U+0021-009F, U+00A1-024F, U+2000-206F, U+20AC, U+2122;
@@ -63,6 +69,7 @@
 }
 @font-face {
 	font-family: "WantedSans Fallback";
+	font-display: swap;
 	src: local("Arial Bold"), local("Arial-BoldMT");
 	font-weight: 550 649;
 	unicode-range: U+0020, U+00A0;
@@ -73,6 +80,7 @@
 }
 @font-face {
 	font-family: "WantedSans Fallback";
+	font-display: swap;
 	src: local("Arial Bold"), local("Arial-BoldMT");
 	font-weight: 650 749;
 	unicode-range: U+0000-001F, U+0021-009F, U+00A1-024F, U+2000-206F, U+20AC, U+2122;
@@ -83,6 +91,7 @@
 }
 @font-face {
 	font-family: "WantedSans Fallback";
+	font-display: swap;
 	src: local("Arial Bold"), local("Arial-BoldMT");
 	font-weight: 650 749;
 	unicode-range: U+0020, U+00A0;
@@ -93,6 +102,7 @@
 }
 @font-face {
 	font-family: "WantedSans Fallback";
+	font-display: swap;
 	src: local("Arial Bold"), local("Arial-BoldMT");
 	font-weight: 750 1000;
 	unicode-range: U+0000-001F, U+0021-009F, U+00A1-024F, U+2000-206F, U+20AC, U+2122;
@@ -103,6 +113,7 @@
 }
 @font-face {
 	font-family: "WantedSans Fallback";
+	font-display: swap;
 	src: local("Arial Bold"), local("Arial-BoldMT");
 	font-weight: 750 1000;
 	unicode-range: U+0020, U+00A0;
@@ -113,6 +124,7 @@
 }
 @font-face {
 	font-family: "WantedSans Fallback Hangul";
+	font-display: swap;
 	src: local("Apple SD Gothic Neo Regular"), local("AppleSDGothicNeo-Regular");
 	font-weight: 100 449;
 	unicode-range: U+1100-11FF, U+3130-318F, U+AC00-D7A3;
@@ -123,6 +135,7 @@
 }
 @font-face {
 	font-family: "WantedSans Fallback Hangul";
+	font-display: swap;
 	src: local("Apple SD Gothic Neo Medium"), local("AppleSDGothicNeo-Medium");
 	font-weight: 450 549;
 	unicode-range: U+1100-11FF, U+3130-318F, U+AC00-D7A3;
@@ -133,6 +146,7 @@
 }
 @font-face {
 	font-family: "WantedSans Fallback Hangul";
+	font-display: swap;
 	src: local("Apple SD Gothic Neo SemiBold"), local("AppleSDGothicNeo-SemiBold");
 	font-weight: 550 649;
 	unicode-range: U+1100-11FF, U+3130-318F, U+AC00-D7A3;
@@ -143,6 +157,7 @@
 }
 @font-face {
 	font-family: "WantedSans Fallback Hangul";
+	font-display: swap;
 	src: local("Apple SD Gothic Neo Bold"), local("AppleSDGothicNeo-Bold");
 	font-weight: 650 1000;
 	unicode-range: U+1100-11FF, U+3130-318F, U+AC00-D7A3;
