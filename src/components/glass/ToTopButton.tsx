@@ -1,3 +1,5 @@
+// Before the kit: no glass where WebGL would run on the CPU.
+import "./gpu";
 import { GlassButton } from "@/liquid-glass/glass-button";
 import { ArrowUpIcon } from "./icons";
 

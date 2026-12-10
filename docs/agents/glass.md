@@ -22,7 +22,7 @@
 
 ## 대체 모양
 
-유리가 그려지기 전(첫 화면, WebGL2가 없는 브라우저)에는 키트의 CSS 대체 모양이 보인다. 다크 모드의 대체 모양은 `src/styles/surfaces.css`가 덮어쓴다. 이때 `!important`를 쓰지 않는다(`docs/agents/css.md`).
+유리가 그려지기 전(첫 화면, WebGL2가 없는 브라우저)에는 키트의 CSS 대체 모양이 보인다. WebGL이 GPU 없이 CPU로 도는 브라우저(SwiftShader 등, PageSpeed Insights의 서버가 그렇다)도 WebGL2가 없는 것으로 친다(`src/components/glass/gpu.ts`). 그런 곳에서 유리를 그리면 첫 프레임에만 메인 스레드가 몇 초 멈춘다. 다크 모드의 대체 모양은 `src/styles/surfaces.css`가 덮어쓴다. 이때 `!important`를 쓰지 않는다(`docs/agents/css.md`).
 
 ## 배경
 

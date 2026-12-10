@@ -1,3 +1,5 @@
+// Before the kit: no glass where WebGL would run on the CPU.
+import "./gpu";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { GlassButton } from "@/liquid-glass/glass-button";
 import { GlassLens } from "@/liquid-glass/glass-lens";
