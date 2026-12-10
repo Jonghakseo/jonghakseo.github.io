@@ -11,6 +11,8 @@
 - `src/styles/logo.css`: 헤더 로고
 - `src/styles/wallpaper-strip.css`: 생성 파일(`pnpm generate:wallpaper`)
 
+빌드는 CSS를 파일로 두지 않고 페이지마다 `<style>`로 넣는다(`astro.config.ts`의 `inlineStylesheets`). 첫 화면이 CSS 파일을 받는 왕복을 기다리지 않게 하려는 것이라, CSS가 커질수록 모든 페이지의 HTML이 커진다.
+
 Tailwind는 `src/`의 파일만 훑어(`global.css`의 `source("../")`) 클래스 이름처럼 보이는 낱말을 찾아 유틸리티를 만든다. `src/` 안에서는 주석에 `table`, `italic` 같은 낱말만 써도 쓰지 않는 CSS가 생긴다. `docs/`와 `scripts/`의 글은 훑지 않는다.
 
 ## 함정
