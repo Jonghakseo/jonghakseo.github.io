@@ -46,11 +46,28 @@ import "@pagefind/default-ui/css/ui.css";
 					closeModal();
 			};
 
+			// Pagefind's search box, built once: after the page has loaded, when the browser is idle (its
+			// 27 KB would otherwise share the first seconds of a slow link with the page's font and
+			// images), or at once if search is opened before that.
+			let built: Promise<void> | undefined;
+			const build = () =>
+				(built ??= import("@pagefind/default-ui").then(({ PagefindUI }) => {
+					new PagefindUI({
+						element: "#cactus__search",
+						baseUrl: import.meta.env.BASE_URL,
+						bundlePath: import.meta.env.BASE_URL.replace(/\/$/, "") + "/pagefind/",
+						showImages: false,
+					});
+				}));
+
 			const openModal = () => {
 				// An instance left behind by a page swap has no dialog in the document to open.
 				if (!this.isConnected || dialog.open) return;
 				dialog.showModal();
-				this.querySelector("input")?.focus();
+				const input = this.querySelector("input");
+				if (input) input.focus();
+				else if (!import.meta.env.DEV)
+					void build().then(() => dialog.open && this.querySelector("input")?.focus());
 				// Wait for the opening click to finish before listening for outside clicks.
 				setTimeout(() => window.addEventListener("click", onWindowClick));
 			};
@@ -79,19 +96,11 @@ import "@pagefind/default-ui/css/ui.css";
 				}
 			});
 
-			window.addEventListener("DOMContentLoaded", () => {
-				if (import.meta.env.DEV) return;
-				const onIdle = window.requestIdleCallback || ((cb) => setTimeout(cb, 1));
-				onIdle(async () => {
-					const { PagefindUI } = await import("@pagefind/default-ui");
-					new PagefindUI({
-						element: "#cactus__search",
-						baseUrl: import.meta.env.BASE_URL,
-						bundlePath: import.meta.env.BASE_URL.replace(/\/$/, "") + "/pagefind/",
-						showImages: false,
-					});
-				});
-			});
+			if (!import.meta.env.DEV) {
+				const onIdle = () => (window.requestIdleCallback ?? ((cb) => setTimeout(cb, 1)))(build);
+				if (document.readyState === "complete") onIdle();
+				else window.addEventListener("load", onIdle, { once: true });
+			}
 
 			// close modal and clear input on view-transtion
 			document.addEventListener("astro:after-swap", () => {
