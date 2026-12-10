@@ -47,7 +47,7 @@
 	},
 	"dependencies": {
 		"@astrojs/mdx": "^4.3.14",
-		"@astrojs/react": "^4.4.2",
+		"@astrojs/react": "^7.1.9",
 		"@astrojs/rss": "^4.0.19",
 		"@astrojs/sitemap": "^3.7.7",
 		"@ui-sdk/core": "0.1.0-beta.13",
