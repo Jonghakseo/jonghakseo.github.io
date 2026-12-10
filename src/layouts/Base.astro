@@ -39,9 +39,10 @@ const {
 	</head>
 	<body>
 		<ThemeProvider />
+		{/* Lazy, so the hidden theme's picture is not fetched with the page: BaseHead fetches the shown one early, src/scripts/wallpaper.ts the other once the page has loaded. */}
 		<div class="wallpaper" aria-hidden="true" data-glass-skip transition:persist>
-			<img class="wallpaper-light" src="/wallpaper/light.webp" alt="" />
-			<img class="wallpaper-dark" src="/wallpaper/dark.webp" alt="" />
+			<img class="wallpaper-light" src="/wallpaper/light.webp" alt="" loading="lazy" />
+			<img class="wallpaper-dark" src="/wallpaper/dark.webp" alt="" loading="lazy" />
 		</div>
 		<SkipLink />
 		<Header />
@@ -53,6 +54,8 @@ const {
 </html>
 
 <script>
-	// Springs, pointer light, and morphing for the panels. Runs once and outlives page swaps.
+	// Springs, pointer light, and morphing for the panels; the hidden theme's wallpaper. Runs once
+	// and outlives page swaps.
 	import "../scripts/motion";
+	import "../scripts/wallpaper";
 </script>

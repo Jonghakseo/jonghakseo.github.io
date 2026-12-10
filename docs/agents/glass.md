@@ -26,7 +26,7 @@
 
 ## 배경
 
-- 배경은 `public/wallpaper/*.webp`(`.wallpaper`, fixed)다. 키트는 뒤 화면을 그릴 때 fixed·sticky 요소를 맨 나중에, 즉 맨 위에 그린다. 배경을 그대로 두면 유리에 글 대신 배경만 비친다.
+- 배경은 `public/wallpaper/*.webp`(`.wallpaper`, fixed)다. 둘 다 lazy라 페이지와 함께 오는 것은 지금 테마의 그림뿐이다(`src/components/BaseHead.astro`의 스크립트가 미리 받음). 다른 테마의 그림은 로드가 끝나고 한가할 때 받는다(`src/scripts/wallpaper.ts`). 함께 받으면 느린 회선에서 CSS·글꼴과 대역폭을 나눠 첫 화면과 글꼴이 늦어진다. 키트는 뒤 화면을 그릴 때 fixed·sticky 요소를 맨 나중에, 즉 맨 위에 그린다. 배경을 그대로 두면 유리에 글 대신 배경만 비친다.
 - 그래서 배경은 `data-glass-skip`으로 그 그림에서 빼고, `body`가 배경의 윗부분을 가로 그라데이션(`--wallpaper-strip`, `src/styles/wallpaper-strip.css`)으로 들고 있다. 화면에서는 배경에 가려 보이지 않고, 유리 안에서만 배경 노릇을 한다.
 - 배경 아트워크를 바꾸면 `pnpm generate:wallpaper`로 이 파일도 다시 만든다(어긋나면 `pnpm verify`의 generated 단계가 잡는다).
 - 띠는 헤더가 떠 있는 높이만 담는다. 화면 아래쪽에 clear 유리를 놓으려면 이 방식부터 넓혀야 한다. 새 fixed·sticky 요소를 본문 뒤에 깔 때도 같은 문제가 생긴다.

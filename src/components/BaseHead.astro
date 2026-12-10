@@ -24,6 +24,21 @@ const socialImageURL = new URL(ogImage ? ogImage : "/social-card.jpg", Astro.url
 <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no" />
 <meta http-equiv="X-UA-Compatible" content="IE=edge" />
 <title>{siteTitle}</title>
+{/* The wallpaper of the theme the page opens in (ThemeProvider.astro decides it the same way),
+	fetched as early as an image in the page would be. Both load lazily (Base.astro): the hidden one
+	is left for later. Once a visit: the wallpaper outlives page swaps. */}
+<script is:inline>
+	if (!window.__wallpaperFetched) {
+		window.__wallpaperFetched = true;
+		const stored = typeof localStorage !== "undefined" && localStorage.getItem("theme");
+		const light = window.matchMedia("(prefers-color-scheme: light)").matches;
+		const link = document.createElement("link");
+		link.rel = "preload";
+		link.as = "image";
+		link.href = `/wallpaper/${(stored || (light ? "light" : "dark")) === "dark" ? "dark" : "light"}.webp`;
+		document.head.append(link);
+	}
+</script>
 
 <!-- Icons / Favicon -->
 <link rel="icon" href="/favicon.ico" sizes="any" />

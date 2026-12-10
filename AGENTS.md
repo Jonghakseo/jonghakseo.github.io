@@ -9,7 +9,7 @@ Astro 5 정적 블로그(`astro-theme-cactus`를 고쳐 씀): TypeScript, Tailwi
 - `src/components/`: 공통 UI와 `blog/`(Hero, TOC, PostPreview), `layout/`(Header, Footer). `Panel.astro`는 내용용 패널(CSS 유리)
 - `src/components/glass/`: 키트를 쓰는 React 아일랜드(`HeaderBar`, `ToTopButton`)
 - `src/components/liquid-glass/`: Liquid Glass UI 키트 원본. 고치지 않고, 열기 전에 그 안의 `README.md`(API 요약)를 본다
-- `src/scripts/`: 클라이언트 스크립트. `motion/`(유리 곁의 모션), `translation-toggle.ts`(글의 언어 토글)
+- `src/scripts/`: 클라이언트 스크립트. `motion/`(유리 곁의 모션), `translation-toggle.ts`(글의 언어 토글), `wallpaper.ts`(다른 테마의 배경을 나중에 받음)
 - `src/styles/`: `global.css`가 진입점이고 주제별 파일을 import한다
 - `src/content/`: `config.ts`(post 스키마, zod), `post/<slug>/index.md`(글)
 - `src/utils/`: 날짜, 글 목록·정렬, TOC, reading-time. 글 목록은 `getPosts()`로 가져온다(Astro 5는 컬렉션 순서를 보장하지 않는다)
