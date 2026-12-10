@@ -11,3 +11,8 @@ updates:
       interval: "monthly"
     allow:
       - dependency-type: "direct"
+  # The workflow's actions too: a runtime they run on is retired every few years (Node 20 in 2026).
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
