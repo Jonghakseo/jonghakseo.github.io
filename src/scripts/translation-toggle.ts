@@ -23,7 +23,8 @@ function initLangToggle() {
 
 	let translationQuality: string | null = null;
 	let translationTitle: string | null = null;
-	let translationHeadings: Array<{ depth: number; slug: string; text: string }> | null = null;
+	/** The translation's contents list, drawn by the same component as the article's (TOCHeading.astro). */
+	let translationToc: string | null = null;
 
 	async function loadTranslation(): Promise<string | null> {
 		if (translationCache) return translationCache;
@@ -40,15 +41,10 @@ function initLangToggle() {
 			const doc = new DOMParser().parseFromString(rawHtml, "text/html");
 			translationQuality = doc.body.dataset.translationQuality ?? null;
 			translationTitle = doc.body.dataset.translationTitle ?? null;
-			// Parse translation headings for ToC
-			const tocJson = doc.body.dataset.translationToc;
-			if (tocJson) {
-				try {
-					translationHeadings = JSON.parse(tocJson);
-				} catch {
-					/* ignore parse error */
-				}
-			}
+			// The contents list comes in a <template> after the article: taken out before the article is.
+			const toc = doc.getElementById("translation-toc");
+			translationToc = toc?.innerHTML.trim() || null;
+			toc?.remove();
 			translationCache = doc.body.innerHTML;
 			return translationCache;
 		} catch (e) {
@@ -57,56 +53,6 @@ function initLangToggle() {
 			toggleBtn!.disabled = false;
 			return null;
 		}
-	}
-
-	// --- ToC rebuild helpers ---
-	interface TocItem {
-		slug: string;
-		text: string;
-		depth: number;
-		subheadings: TocItem[];
-	}
-
-	function buildTocTree(headings: Array<{ depth: number; slug: string; text: string }>): TocItem[] {
-		const body = headings.filter((h) => h.depth > 1);
-		const toc: TocItem[] = [];
-
-		function diveChildren(item: TocItem, depth: number): TocItem[] {
-			if (depth === 1 || !item.subheadings.length) return item.subheadings;
-			return diveChildren(item.subheadings[item.subheadings.length - 1]!, depth - 1);
-		}
-
-		body.forEach((h) => {
-			const heading: TocItem = { ...h, subheadings: [] };
-			if (heading.depth === 2) {
-				toc.push(heading);
-			} else {
-				const last = toc[toc.length - 1];
-				if (!last || heading.depth < last.depth) {
-					toc.push(heading);
-				} else {
-					const gap = heading.depth - last.depth;
-					diveChildren(last, gap).push(heading);
-				}
-			}
-		});
-		return toc;
-	}
-
-	function renderTocItems(items: TocItem[]): string {
-		return items
-			.map((item) => {
-				const liClass = item.depth > 2 ? ' class="ms-2"' : "";
-				const aClass =
-					item.depth <= 2
-						? "block line-clamp-2 hover:text-accent mt-3"
-						: "block line-clamp-2 hover:text-accent mt-2 text-[0.6875rem]";
-				const children = item.subheadings.length
-					? `<ul>${renderTocItems(item.subheadings)}</ul>`
-					: "";
-				return `<li${liClass}><a class="${aClass}" href="#${item.slug}" aria-label="Scroll to section: ${item.text}"><span class="me-0.5">#</span>${item.text}</a>${children}</li>`;
-			})
-			.join("");
 	}
 
 	function showQualityBanner(show: boolean) {
@@ -133,6 +79,8 @@ function initLangToggle() {
 	}
 
 	let originalTitle: string | null = null;
+	/** The page's title as served: "<post title> • <site>". */
+	let originalDocumentTitle: string | null = null;
 	let originalTocHtml: string | null = null;
 
 	async function showTranslation() {
@@ -162,17 +110,21 @@ function initLangToggle() {
 			titleEl.textContent = translationTitle;
 		}
 
-		// Swap document title
+		// Swap document title: the post's title becomes the translation's, the site's name stays
 		if (translationTitle) {
-			document.title = translationTitle;
+			originalDocumentTitle ??= document.title;
+			const own = originalTitle ?? "";
+			document.title =
+				own && originalDocumentTitle.startsWith(own)
+					? translationTitle + originalDocumentTitle.slice(own.length)
+					: translationTitle;
 		}
 
 		// Swap ToC
 		const tocList = document.querySelector("aside.sticky ul");
-		if (tocList && translationHeadings && translationHeadings.length > 0) {
+		if (tocList && translationToc) {
 			if (!originalTocHtml) originalTocHtml = tocList.innerHTML;
-			const tree = buildTocTree(translationHeadings);
-			tocList.innerHTML = renderTocItems(tree);
+			tocList.innerHTML = translationToc;
 		}
 
 		showQualityBanner(true);
@@ -203,8 +155,8 @@ function initLangToggle() {
 		}
 
 		// Restore document title
-		if (originalTitle) {
-			document.title = originalTitle;
+		if (originalDocumentTitle) {
+			document.title = originalDocumentTitle;
 		}
 
 		// Restore ToC

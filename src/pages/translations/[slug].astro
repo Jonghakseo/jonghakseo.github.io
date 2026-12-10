@@ -1,6 +1,7 @@
 ---
 import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
-import { getPosts, getTranslationSlugs } from "@/utils";
+import TOCHeading from "@/components/blog/TOCHeading";
+import { generateToc, getPosts, getTranslationSlugs } from "@/utils";
 
 export const getStaticPaths = (async () => {
 	const allPosts = await getPosts();
@@ -20,9 +21,8 @@ type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 const { entry } = Astro.props;
 const { Content, headings } = await entry.render();
 const quality = entry.data.translationQuality ?? "draft";
-
-// Serialize headings for client-side ToC rebuild
-const headingsJson = JSON.stringify(headings);
+// The contents list, drawn as the article's own (TOC.astro), for the language toggle to swap in.
+const toc = generateToc(headings);
 ---
 
 <html lang={entry.data.lang}>
@@ -33,8 +33,12 @@ const headingsJson = JSON.stringify(headings);
 		data-translation-quality={quality}
 		data-translation-title={entry.data.title}
 		data-translation-description={entry.data.description}
-		data-translation-toc={headingsJson}
 	>
 		<Content />
+		<template id="translation-toc">
+			{toc.map((heading) => (
+				<TOCHeading heading={heading} />
+			))}
+		</template>
 	</body>
 </html>
