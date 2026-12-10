@@ -1,0 +1,177 @@
+/* Faces that stand in for Wanted Sans (src/styles/theme.css) while it loads, so that nothing moves
+   when it comes (layout shift, CLS). Each is a system font made to take Wanted Sans's room: its
+   advance widths scaled to Wanted Sans's (size-adjust) and its ascent and descent made Wanted
+   Sans's, so a line holds as many words and stands as tall. Once Wanted Sans is in, they are not
+   used. A face whose font a device lacks is skipped, and the browser's own fallback takes over.
+
+   Three families, as each needs its own weights (a family whose faces cover different weights and
+   scripts falls through to the next family for the script its best weight lacks):
+   - Latin: Arial, on Apple devices and Windows. Scaled per weight by Wanted Sans's width over Arial's
+     for the Latin text of every page of the site, measured in Chrome. Spaces apart: Arial's is 11 to
+     16% wider than Wanted Sans's, which wrapped Korean text early.
+   - Hangul on Apple devices: Apple SD Gothic Neo, as wide as Wanted Sans already.
+   - Hangul on Android: Noto Sans CJK KR, 6% wider: scaled down. */
+@font-face {
+	font-family: "WantedSans Fallback";
+	src: local("Arial"), local("ArialMT");
+	font-weight: 100 449;
+	unicode-range: U+0000-001F, U+0021-009F, U+00A1-024F, U+2000-206F, U+20AC, U+2122;
+	size-adjust: 102.75%;
+	ascent-override: 92.67%;
+	descent-override: 23.48%;
+	line-gap-override: 0%;
+}
+@font-face {
+	font-family: "WantedSans Fallback";
+	src: local("Arial"), local("ArialMT");
+	font-weight: 100 449;
+	unicode-range: U+0020, U+00A0;
+	size-adjust: 89.98%;
+	ascent-override: 105.81%;
+	descent-override: 26.81%;
+	line-gap-override: 0%;
+}
+@font-face {
+	font-family: "WantedSans Fallback";
+	src: local("Arial"), local("ArialMT");
+	font-weight: 450 549;
+	unicode-range: U+0000-001F, U+0021-009F, U+00A1-024F, U+2000-206F, U+20AC, U+2122;
+	size-adjust: 105.09%;
+	ascent-override: 90.6%;
+	descent-override: 22.95%;
+	line-gap-override: 0%;
+}
+@font-face {
+	font-family: "WantedSans Fallback";
+	src: local("Arial"), local("ArialMT");
+	font-weight: 450 549;
+	unicode-range: U+0020, U+00A0;
+	size-adjust: 89.12%;
+	ascent-override: 106.84%;
+	descent-override: 27.07%;
+	line-gap-override: 0%;
+}
+@font-face {
+	font-family: "WantedSans Fallback";
+	src: local("Arial Bold"), local("Arial-BoldMT");
+	font-weight: 550 649;
+	unicode-range: U+0000-001F, U+0021-009F, U+00A1-024F, U+2000-206F, U+20AC, U+2122;
+	size-adjust: 99.93%;
+	ascent-override: 95.28%;
+	descent-override: 24.14%;
+	line-gap-override: 0%;
+}
+@font-face {
+	font-family: "WantedSans Fallback";
+	src: local("Arial Bold"), local("Arial-BoldMT");
+	font-weight: 550 649;
+	unicode-range: U+0020, U+00A0;
+	size-adjust: 88.04%;
+	ascent-override: 108.15%;
+	descent-override: 27.4%;
+	line-gap-override: 0%;
+}
+@font-face {
+	font-family: "WantedSans Fallback";
+	src: local("Arial Bold"), local("Arial-BoldMT");
+	font-weight: 650 749;
+	unicode-range: U+0000-001F, U+0021-009F, U+00A1-024F, U+2000-206F, U+20AC, U+2122;
+	size-adjust: 102.11%;
+	ascent-override: 93.25%;
+	descent-override: 23.62%;
+	line-gap-override: 0%;
+}
+@font-face {
+	font-family: "WantedSans Fallback";
+	src: local("Arial Bold"), local("Arial-BoldMT");
+	font-weight: 650 749;
+	unicode-range: U+0020, U+00A0;
+	size-adjust: 87.17%;
+	ascent-override: 109.22%;
+	descent-override: 27.67%;
+	line-gap-override: 0%;
+}
+@font-face {
+	font-family: "WantedSans Fallback";
+	src: local("Arial Bold"), local("Arial-BoldMT");
+	font-weight: 750 1000;
+	unicode-range: U+0000-001F, U+0021-009F, U+00A1-024F, U+2000-206F, U+20AC, U+2122;
+	size-adjust: 104.28%;
+	ascent-override: 91.31%;
+	descent-override: 23.13%;
+	line-gap-override: 0%;
+}
+@font-face {
+	font-family: "WantedSans Fallback";
+	src: local("Arial Bold"), local("Arial-BoldMT");
+	font-weight: 750 1000;
+	unicode-range: U+0020, U+00A0;
+	size-adjust: 86.28%;
+	ascent-override: 110.36%;
+	descent-override: 27.96%;
+	line-gap-override: 0%;
+}
+@font-face {
+	font-family: "WantedSans Fallback Hangul";
+	src: local("Apple SD Gothic Neo Regular"), local("AppleSDGothicNeo-Regular");
+	font-weight: 100 449;
+	unicode-range: U+1100-11FF, U+3130-318F, U+AC00-D7A3;
+	size-adjust: 99.92%;
+	ascent-override: 95.29%;
+	descent-override: 24.14%;
+	line-gap-override: 0%;
+}
+@font-face {
+	font-family: "WantedSans Fallback Hangul";
+	src: local("Apple SD Gothic Neo Medium"), local("AppleSDGothicNeo-Medium");
+	font-weight: 450 549;
+	unicode-range: U+1100-11FF, U+3130-318F, U+AC00-D7A3;
+	size-adjust: 99.92%;
+	ascent-override: 95.29%;
+	descent-override: 24.14%;
+	line-gap-override: 0%;
+}
+@font-face {
+	font-family: "WantedSans Fallback Hangul";
+	src: local("Apple SD Gothic Neo SemiBold"), local("AppleSDGothicNeo-SemiBold");
+	font-weight: 550 649;
+	unicode-range: U+1100-11FF, U+3130-318F, U+AC00-D7A3;
+	size-adjust: 99.92%;
+	ascent-override: 95.29%;
+	descent-override: 24.14%;
+	line-gap-override: 0%;
+}
+@font-face {
+	font-family: "WantedSans Fallback Hangul";
+	src: local("Apple SD Gothic Neo Bold"), local("AppleSDGothicNeo-Bold");
+	font-weight: 650 1000;
+	unicode-range: U+1100-11FF, U+3130-318F, U+AC00-D7A3;
+	size-adjust: 99.92%;
+	ascent-override: 95.29%;
+	descent-override: 24.14%;
+	line-gap-override: 0%;
+}
+@font-face {
+	font-family: "WantedSans Fallback Noto";
+	src:
+		local("Noto Sans CJK KR Regular"), local("NotoSansCJKkr-Regular"),
+		local("Noto Sans KR Regular"), local("NotoSansKR-Regular");
+	font-weight: 100 549;
+	unicode-range: U+1100-11FF, U+3130-318F, U+AC00-D7A3;
+	size-adjust: 93.95%;
+	ascent-override: 101.35%;
+	descent-override: 25.68%;
+	line-gap-override: 0%;
+}
+@font-face {
+	font-family: "WantedSans Fallback Noto";
+	src:
+		local("Noto Sans CJK KR Bold"), local("NotoSansCJKkr-Bold"), local("Noto Sans KR Bold"),
+		local("NotoSansKR-Bold");
+	font-weight: 550 1000;
+	unicode-range: U+1100-11FF, U+3130-318F, U+AC00-D7A3;
+	size-adjust: 93.95%;
+	ascent-override: 101.35%;
+	descent-override: 25.68%;
+	line-gap-override: 0%;
+}

@@ -10,6 +10,8 @@
 @import "./wallpaper-strip.css";
 /* Colours, fonts, base elements. */
 @import "./theme.css";
+/* System fonts made to take Wanted Sans's room while it loads. */
+@import "./font-fallback.css";
 /* The wallpaper, chips, the search sheet, post cards, article media, panels, the header's tab bar. */
 @import "./surfaces.css";
 /* Panels that give under a press and light up under the pointer. */

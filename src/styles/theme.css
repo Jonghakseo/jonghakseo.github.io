@@ -14,8 +14,9 @@
 	--color-quote: hsl(var(--theme-quote));
 	--color-muted: hsl(var(--theme-muted));
 	--font-sans:
-		WantedSans, ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
-		"Segoe UI Symbol", "Noto Color Emoji";
+		WantedSans, "WantedSans Fallback", "WantedSans Fallback Hangul", "WantedSans Fallback Noto",
+		ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol",
+		"Noto Color Emoji";
 }
 
 /* Wanted Sans, in two faces. The whole font has every Hangul syllable and weighs 1.3 MB; the build
@@ -34,6 +35,7 @@
 	font-display: swap;
 	src: url("/fonts/WantedSans-subset.woff2") format("woff2");
 }
+/* Until it loads: the "WantedSans Fallback" families (src/styles/font-fallback.css). */
 
 @layer base {
 	:root {
@@ -70,7 +72,9 @@
 
 	html body {
 		@apply mx-auto flex min-h-screen max-w-5xl flex-col bg-bgColor px-4 pt-4 font-normal text-textColor antialiased sm:px-8 sm:pt-6;
-		font-family: WantedSans, sans-serif;
+		font-family:
+			WantedSans, "WantedSans Fallback", "WantedSans Fallback Hangul", "WantedSans Fallback Noto",
+			sans-serif;
 	}
 
 	.video-container {
