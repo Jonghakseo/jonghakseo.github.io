@@ -7,7 +7,7 @@ pre-commit:
   piped: true
   jobs:
     - name: format
-      glob: "**/*.{ts,tsx,mts,mjs,js,astro,css,json,md,yml,yaml}"
+      glob: "**/*.{ts,tsx,mts,mjs,cjs,js,jsx,astro,css,json,jsonc,md,mdx,html,yml,yaml,webmanifest}"
       run: pnpm exec oxfmt --no-error-on-unmatched-pattern {staged_files}
       stage_fixed: true
     - name: lint

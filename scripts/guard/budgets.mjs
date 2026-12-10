@@ -1,5 +1,6 @@
 // How big a file may grow before it is split: a file is read whole for a change to any part of it.
-// budgets.json holds a limit per extension, and per file where there is a reason, given as `why`.
+// budgets.json holds a limit per extension, and per file where there is a reason, given as `why`; a
+// file's limit is in its extension's unit (lines or bytes), so the two can be compared.
 import { extname } from "node:path";
 import config from "./budgets.json" with { type: "json" };
 
@@ -12,6 +13,13 @@ export const budgets = [
 		check(repo) {
 			const problems = [];
 			for (const [file, limit] of Object.entries(config.files)) {
+				const usual = config.limits[extname(file)];
+				if (usual && unit(limit) !== unit(usual)) {
+					problems.push({
+						file: CONFIG,
+						message: `${file}: give its budget in ${unit(usual)}, as for ${extname(file)} files`,
+					});
+				}
 				if (!limit.why) problems.push({ file: CONFIG, message: `${file}: give its budget a why` });
 				if (!repo.exists(file))
 					problems.push({ file: CONFIG, message: `${file} is gone: drop it` });
@@ -24,7 +32,7 @@ export const budgets = [
 				if (size > max(limit)) {
 					problems.push({
 						file,
-						message: `${size} ${unit(limit)}, over its budget of ${max(limit)}: split it by concern`,
+						message: `${size} ${unit(limit)}, over its budget of ${max(limit)}${limit.why ? ` (${limit.why})` : ""}: split it by concern`,
 					});
 				} else if (loosens(limit, usual) && size <= max(usual)) {
 					problems.push({

@@ -11,8 +11,11 @@ export const content = [
 		check(repo) {
 			const posts = new Map();
 			for (const file of repo.files) {
-				const slug = file.match(POST)?.[1];
-				if (slug) posts.set(slug, { file, data: frontmatter(repo.read(file)) });
+				const folder = file.match(POST)?.[1];
+				if (!folder) continue;
+				const data = frontmatter(repo.read(file));
+				// The slug Astro gives the post: its own, or its folder's name in lower case.
+				posts.set(data.slug || folder.toLowerCase(), { file, data });
 			}
 			const problems = [];
 			const translated = new Map();
@@ -28,7 +31,9 @@ export const content = [
 				const want = other(data.lang);
 				if (translation.data.translationSlug)
 					say(`the translation of ${slug} names no translation`);
-				if (lang(translation.data) !== want) say(`the translation of ${slug} is in ${want}`);
+				if (lang(translation.data) !== want) {
+					say(`the translation of ${slug} should be in ${want}, not ${lang(translation.data)}`);
+				}
 				if (!translation.data.translationQuality) {
 					say("a translation says how far it was checked: translationQuality");
 				}
@@ -39,6 +44,15 @@ export const content = [
 					});
 				}
 				translated.set(target, slug);
+			}
+			for (const [slug, { file, data }] of posts) {
+				if (data.translationQuality && !translated.has(slug)) {
+					problems.push({
+						file,
+						message:
+							"a translation no post names: name it in its original's translationSlug, or it is listed as a post of its own",
+					});
+				}
 			}
 			return problems;
 		},

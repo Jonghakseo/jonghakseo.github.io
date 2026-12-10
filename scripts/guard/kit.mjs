@@ -2,14 +2,14 @@
 // files must match the hashes MANIFEST.json recorded. After an upgrade, `pnpm guard --record-kit`
 // records the new files.
 import { createHash } from "node:crypto";
-import { readFileSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 
 const DIR = "src/components/liquid-glass/";
 const MANIFEST = `${DIR}MANIFEST.json`;
 /** The files in the kit's folder that this codebase wrote. */
 const OURS = new Set([`${DIR}README.md`, MANIFEST]);
 
-const hash = (file) => createHash("sha256").update(readFileSync(file)).digest("hex");
+const hash = (repo, file) => createHash("sha256").update(repo.bytes(file)).digest("hex");
 const kitFiles = (repo) => repo.files.filter((file) => file.startsWith(DIR) && !OURS.has(file));
 const name = (file) => file.slice(DIR.length);
 
@@ -28,7 +28,7 @@ export const kit = [
 			for (const file of kitFiles(repo)) {
 				if (!(name(file) in files)) {
 					problems.push({ file, message: "not in the kit as recorded in MANIFEST.json" });
-				} else if (files[name(file)] !== hash(file)) {
+				} else if (files[name(file)] !== hash(repo, file)) {
 					problems.push({
 						file,
 						message:
@@ -46,8 +46,8 @@ export const kit = [
 
 /** Records the kit's files as they are now, keeping what else MANIFEST.json says (version, source). */
 export function recordKit(repo) {
-	const manifest = repo.exists(MANIFEST) ? JSON.parse(readFileSync(MANIFEST, "utf8")) : {};
-	manifest.files = Object.fromEntries(kitFiles(repo).map((file) => [name(file), hash(file)]));
+	const manifest = repo.exists(MANIFEST) ? JSON.parse(repo.read(MANIFEST)) : {};
+	manifest.files = Object.fromEntries(kitFiles(repo).map((file) => [name(file), hash(repo, file)]));
 	writeFileSync(MANIFEST, `${JSON.stringify(manifest, null, "\t")}\n`);
 	return Object.keys(manifest.files).length;
 }

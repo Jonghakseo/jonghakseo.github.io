@@ -11,11 +11,12 @@
 - `src/styles/logo.css`: 헤더 로고
 - `src/styles/wallpaper-strip.css`: 생성 파일(`pnpm generate:wallpaper`)
 
-Tailwind는 저장소의 파일(주석 포함)에서 클래스 이름처럼 보이는 낱말을 찾아 유틸리티를 만든다. 주석에 `table`, `italic` 같은 낱말만 써도 쓰지 않는 CSS가 생긴다.
+Tailwind는 `src/`의 파일만 훑어(`global.css`의 `source("../")`) 클래스 이름처럼 보이는 낱말을 찾아 유틸리티를 만든다. `src/` 안에서는 주석에 `table`, `italic` 같은 낱말만 써도 쓰지 않는 CSS가 생긴다. `docs/`와 `scripts/`의 글은 훑지 않는다.
 
 ## 함정
 
 - Tailwind 4는 실제 cascade layer를 쓴다. `@layer components` 안의 규칙은 선택자가 아무리 구체적이어도 유틸리티 클래스에 진다. 유틸리티를 이겨야 하는 규칙(`#post-content pre`, `.post-card:hover .post-card-link` 등)은 레이어 밖에 쓴다.
 - `backdrop-filter`는 접두사 없이 한 번만 쓴다. `-webkit-backdrop-filter`를 같이 쓰면 빌드에서 접두사 없는 쪽이 지워져 Chrome에서 흐림이 사라진다. (guard `css/no-webkit-backdrop`)
 - `!important`를 쓰지 않는다. 레이어 안의 `!important`는 레이어 밖의 규칙을 모두 이긴다. 유리가 그려지기 전(첫 화면, WebGL2가 없는 브라우저)에 보이는 키트의 CSS 대체 모양을 덮어쓸 때 쓰면, 키트의 `[data-glass-ready]` 규칙까지 이겨 그려진 유리 뒤에 배경이 남는다. (guard `css/no-important`)
+- 같은 까닭으로 Tailwind의 important 수식어(`!bg-white`, `bg-white!`, `sm:!border`)를 배경·테두리·그림자·ring·backdrop 유틸리티에 쓰지 않는다. 키트의 `[data-glass-host][data-glass-ready]` 규칙은 레이어 밖의 `!important`로 바로 이 속성들(background, border-color, box-shadow, backdrop-filter)을 지우는데, 레이어 안의 important 유틸리티가 그것을 이긴다. 유리 버튼의 여백·크기 수식어(`!px-0`, `[&_svg]:!size-7`)는 괜찮다. (guard `css/important-utility`)
 - Astro 컴포넌트의 `<style>`에서 `@apply`를 쓰려면 맨 위에 `@reference "../styles/global.css";`가 있어야 한다. (guard `css/apply-needs-reference`)

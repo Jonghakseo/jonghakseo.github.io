@@ -1,8 +1,8 @@
 import { defineConfig } from "oxlint";
 
 // Who may import what. An import that crosses one of these lines stops lint, with the reason.
-// pages -> layouts -> components -> utils, data, site config. The Liquid Glass kit only through
-// src/components/glass.
+// pages -> layouts -> components -> utils, data, scripts, site config. The Liquid Glass kit only
+// through src/components/glass.
 
 const getCollection = {
 	name: "astro:content",
@@ -17,9 +17,14 @@ const upwards = {
 	regex: "^@/layouts/|/(layouts|pages)/",
 	message: "Components don't import layouts or pages.",
 };
+const pages = {
+	regex: "/pages/",
+	message: "Layouts don't import pages: pages import layouts.",
+};
 const ui = {
 	regex: "^@/(components|glass|layouts|liquid-glass)/|/(components|layouts|pages)/",
-	message: "utils, data and the site config sit below the UI: they don't import it.",
+	message:
+		"utils, data, client scripts and the site config sit below the UI: they don't import it.",
 };
 
 type Path = { name: string; importNames: string[]; message: string };
@@ -48,6 +53,10 @@ export default defineConfig({
 	},
 	overrides: [
 		{
+			files: ["src/layouts/**"],
+			rules: { "no-restricted-imports": restrict([getCollection], [kit, pages]) },
+		},
+		{
 			files: ["src/components/**"],
 			rules: { "no-restricted-imports": restrict([getCollection], [kit, upwards]) },
 		},
@@ -56,7 +65,7 @@ export default defineConfig({
 			rules: { "no-restricted-imports": restrict([getCollection], [upwards]) },
 		},
 		{
-			files: ["src/utils/**", "src/data/**", "src/site.config.ts"],
+			files: ["src/utils/**", "src/data/**", "src/scripts/**", "src/site.config.ts"],
 			rules: { "no-restricted-imports": restrict([getCollection], [ui]) },
 		},
 		{

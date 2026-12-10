@@ -1,6 +1,8 @@
 /* The site's stylesheet: Tailwind, then this codebase's styles by concern, in cascade order. An Astro
    <style> that uses @apply references this file (@reference "…/styles/global.css"). */
-@import "tailwindcss";
+/* Classes are looked for in src/ only: words in the prose of docs/ and scripts/ made utilities
+   nobody asked for. */
+@import "tailwindcss" source("../");
 @plugin "@tailwindcss/typography";
 /* Only the typography plugin's customisation lives in the JS config. */
 @config "../../tailwind.config.mts";

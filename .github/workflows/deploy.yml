@@ -29,7 +29,7 @@ jobs:
           cache: pnpm
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
-      - name: Verify (lint, format, guards, types, tests)
+      - name: Verify (lint, format, guards, generated files, knip, types, tests)
         run: pnpm verify
       - name: Build site and search index
         run: pnpm build

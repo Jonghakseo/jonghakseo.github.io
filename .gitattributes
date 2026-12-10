@@ -1,6 +1,7 @@
 # Generated: written by a script, never by hand. Each is also in .ignore (left out of searches, so the
 # script is what a search finds) and in .oxfmtrc.json's ignorePatterns: `pnpm guard` checks.
-# Exact paths only: guard reads this list.
+# Exact paths only: guard reads this list. Only text files are listed: the images the scripts write
+# (public/wallpaper/*, the icons' PNG and ICO files) are binary, and searches skip them anyway.
 pnpm-lock.yaml linguist-generated
 docs/logo-palettes.html linguist-generated
 public/icon.svg linguist-generated

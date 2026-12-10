@@ -4,8 +4,8 @@
 //
 //   pnpm verify             every step
 //   pnpm verify lint guard  only these
-import { spawn } from "node:child_process";
-import { writeFileSync } from "node:fs";
+import { execFileSync, spawn } from "node:child_process";
+import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { stripVTControlCharacters } from "node:util";
@@ -30,6 +30,7 @@ if (unknown.length) {
 }
 
 let failed = 0;
+let logs;
 for (const name of asked.length ? asked : Object.keys(STEPS)) {
 	const started = Date.now();
 	const { code, output } = await run("pnpm", ["-s", "run", STEPS[name]]);
@@ -39,14 +40,40 @@ for (const name of asked.length ? asked : Object.keys(STEPS)) {
 		continue;
 	}
 	failed++;
-	const log = join(tmpdir(), `verify-${name}.log`);
+	// One folder per run: two runs at once (two agents, two worktrees) don't write over each other.
+	logs ??= mkdtempSync(join(tmpdir(), "verify-"));
+	const log = join(logs, `${name}.log`);
 	writeFileSync(log, output);
 	const lines = output.trimEnd().split("\n");
 	console.log(`✗ ${name} ${seconds}s (exit ${code}, whole output: ${log})`);
 	if (lines.length > TAIL) console.log(`  … ${lines.length - TAIL} lines above`);
 	for (const line of lines.slice(-TAIL)) console.log(`  ${line}`);
 }
+if (failed) drafts();
 process.exitCode = failed ? 1 : 0;
+
+/** Untracked posts are read by the types, the tests and the build too: a draft can be what failed. */
+function drafts() {
+	let files = [];
+	try {
+		files = execFileSync(
+			"git",
+			["ls-files", "-z", "--others", "--exclude-standard", "--", "src/content/post"],
+			{
+				encoding: "utf8",
+			},
+		)
+			.split("\0")
+			.filter(Boolean);
+	} catch {
+		return;
+	}
+	const folders = [...new Set(files.map((file) => file.split("/").slice(0, 4).join("/")))];
+	if (folders.length)
+		console.log(
+			`untracked posts: ${folders.join(", ")} (drafts: types, test and build read them too)`,
+		);
+}
 
 function run(command, args) {
 	return new Promise((resolve) => {
@@ -56,6 +83,8 @@ function run(command, args) {
 		let output = "";
 		child.stdout.on("data", (data) => (output += data));
 		child.stderr.on("data", (data) => (output += data));
+		// The command couldn't start (not installed, not on PATH): a failed step, like a shell's 127.
+		child.on("error", (error) => resolve({ code: 127, output: `${output}${error.message}\n` }));
 		// Some tools colour their output whatever the environment says: the codes are noise in a log.
 		child.on("close", (code) => resolve({ code, output: stripVTControlCharacters(output) }));
 	});

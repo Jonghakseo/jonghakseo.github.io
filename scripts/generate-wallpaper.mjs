@@ -90,12 +90,22 @@ async function stripCss() {
 `;
 }
 
-/** The gradients are a few pixels of each field: decoders and resizers may differ by a unit between platforms. */
+/**
+ * The gradients are a few pixels of each field: decoders and resizers may differ by a unit between
+ * platforms. So the text must be the same once every number is masked, and each number within 2.
+ */
 async function checkStrip() {
-	const numbers = (text) => (text.match(/\d+(?:\.\d+)?/g) ?? []).map(Number);
-	const want = numbers(await stripCss());
-	const have = numbers(await readFile(STRIP, "utf8"));
-	if (want.length !== have.length || want.some((value, i) => Math.abs(value - have[i]) > 2)) {
+	const NUMBER = /\d+(?:\.\d+)?/g;
+	const numbers = (text) => (text.match(NUMBER) ?? []).map(Number);
+	const masked = (text) => text.replace(NUMBER, "#");
+	const wantText = await stripCss();
+	const haveText = await readFile(STRIP, "utf8");
+	const want = numbers(wantText);
+	const have = numbers(haveText);
+	if (
+		masked(wantText) !== masked(haveText) ||
+		want.some((value, i) => Math.abs(value - have[i]) > 2)
+	) {
 		console.error(`${STRIP} doesn't match public/wallpaper/*.webp. Run pnpm generate:wallpaper.`);
 		process.exitCode = 1;
 	}

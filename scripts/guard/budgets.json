@@ -3,8 +3,17 @@
 		".astro": {
 			"lines": 250
 		},
+		".cjs": {
+			"lines": 300
+		},
 		".css": {
 			"lines": 250
+		},
+		".js": {
+			"lines": 300
+		},
+		".jsx": {
+			"lines": 300
 		},
 		".md": {
 			"bytes": 8192
