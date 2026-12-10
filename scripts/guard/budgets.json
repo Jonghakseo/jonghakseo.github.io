@@ -30,18 +30,6 @@
 		"scripts/generate-logo.mjs": {
 			"lines": 475,
 			"why": "To be split."
-		},
-		"src/layouts/BlogPost.astro": {
-			"lines": 342,
-			"why": "To be split."
-		},
-		"src/pages/about.astro": {
-			"lines": 307,
-			"why": "To be split."
-		},
-		"src/scripts/liquid-motion.ts": {
-			"lines": 498,
-			"why": "To be split."
 		}
 	}
 }

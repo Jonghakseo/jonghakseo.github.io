@@ -1,6 +1,6 @@
 /* ───────────── Motion ─────────────
    The glass moves by itself (Liquid Glass UI's springs). Here: the motion of what stands beside it.
-   Springs driven by script are in src/scripts/liquid-motion.ts; the rest CSS runs by itself. Only
+   Springs driven by script are in src/scripts/motion/; the rest CSS runs by itself. Only
    scale, translate and opacity move, so nothing is laid out again. */
 
 :root {
