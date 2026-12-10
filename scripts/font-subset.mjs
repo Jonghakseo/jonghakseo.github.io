@@ -6,7 +6,7 @@
 // language toggle puts text on the page too), and writes the font with only those beside the whole
 // one (FONT, SUBSET below). src/styles/theme.css declares the cut-down font after the whole one, so
 // a browser takes each character from it first and fetches the whole font only for a character it
-// lacks: text typed into search, say. `pnpm dev` writes no subset: the browser uses the whole font.
+// lacks: text typed into search, say. `pnpm dev` has no subset: it answers for it with the whole font.
 // (At build Vite says the subset's URL didn't resolve: the file is written after Vite is done.)
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -71,6 +71,13 @@ export default function fontSubset() {
 	return {
 		name: "font-subset",
 		hooks: {
+			"astro:server:setup": ({ server }) => {
+				const whole = fileURLToPath(new URL(`../public/${FONT}`, import.meta.url));
+				server.middlewares.use(`/${SUBSET}`, async (_req, res) => {
+					res.setHeader("content-type", "font/woff2");
+					res.end(await readFile(whole));
+				});
+			},
 			"astro:build:done": async ({ dir, logger }) => {
 				const root = fileURLToPath(dir);
 				const { font, text, subset } = await subsetFor(root);
