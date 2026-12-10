@@ -14,5 +14,5 @@
 		"typescript/ban-ts-comment": "warn",
 		"react/react-in-jsx-scope": "off"
 	},
-	"ignorePatterns": ["dist", ".astro", "node_modules"]
+	"ignorePatterns": ["dist", ".astro", "node_modules", "src/components/liquid-glass"]
 }
