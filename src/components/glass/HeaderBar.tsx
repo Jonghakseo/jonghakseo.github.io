@@ -79,32 +79,11 @@ export default function HeaderBar({ links, path: rendered }: Props) {
 	}, []);
 
 	useEffect(() => {
-		// While one page is swapped for the next, <html> is without its theme class for a moment
-		// (ThemeProvider.astro puts it back after the swap). Read then, the theme would seem to flip
-		// and flip back, and the button's icon would be swapped out and in again on every page.
-		let swapping = false;
-		const sync = () => {
-			if (!swapping) setDark(isDark());
-		};
-		const leave = () => {
-			swapping = true;
-		};
-		const arrive = () => {
-			swapping = false;
-			sync();
-		};
+		const sync = () => setDark(isDark());
 		sync();
 		const observer = new MutationObserver(sync);
 		observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
-		document.addEventListener("astro:before-swap", leave);
-		document.addEventListener("astro:after-swap", arrive);
-		document.addEventListener("astro:page-load", arrive);
-		return () => {
-			observer.disconnect();
-			document.removeEventListener("astro:before-swap", leave);
-			document.removeEventListener("astro:after-swap", arrive);
-			document.removeEventListener("astro:page-load", arrive);
-		};
+		return () => observer.disconnect();
 	}, []);
 
 	return (

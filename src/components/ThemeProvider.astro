@@ -25,7 +25,14 @@
 	if (!window.__themeListening) {
 		window.__themeListening = true;
 
-		// View Transitions hook to restore theme mode
+		// A page coming in has no theme class: the server cannot know the theme. It is given one before
+		// it is swapped in, so the page is never without its theme. Put back only after the swap, the
+		// new page was styled light for a moment, and on a dark page whatever has a colour transition
+		// (cards, links, chips) flashed white and faded back as the page came in.
+		document.addEventListener("astro:before-swap", (e) => {
+			e.newDocument.documentElement.classList.toggle("dark", getUserPref() === "dark");
+		});
+		// The new page's <head> brings its own theme-color meta tag.
 		document.addEventListener("astro:after-swap", () => setTheme(getUserPref()));
 
 		// listen for theme-change custom event, fired in src/components/glass/HeaderBar.tsx

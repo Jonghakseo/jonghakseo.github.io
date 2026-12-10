@@ -45,6 +45,9 @@
 - `src/scripts/liquid-motion.ts`: 유리 곁에 있는 것들의 모션(패널의 젤리 프레스와 포인터 하이라이트, 헤더 축소, 카드↔글 머리 morph). 유리 자체(버튼의 부풀기·눌림·끌림, 탭바 렌즈)는 키트의 스프링이 움직인다. `Base.astro`에서 한 번 로드되고, 모양은 `src/styles/global.css`의 "Motion" 아래에 있다. 눌림과 놓을 때의 출렁임, 헤더 축소는 CSS 전환·애니메이션이라 컴포지터에서 돌고, 스크립트는 시점과 크기별 변형량(`--jelly-*`)만 정한다. 스크립트 스프링은 마우스 드래그로 패널을 늘일 때만 돈다. `scale`·`translate`·`opacity`만 움직이고 `prefers-reduced-motion`에서는 멈춘다.
 - `src/site.config.ts`: 사이트 메타(author/title/description/menu/date 포맷)
 - 페이지에 딸린 `<script>`는 한 방문 동안 한 번만 실행된다(ClientRouter). 페이지마다 다시 해야 하는 설정(예: `BlogPost.astro`의 맨 위로 버튼 관찰)은 실행 시점에 한 번 하고 `astro:page-load`에서 다시 한다. `is:inline` 스크립트는 반대로 페이지마다 다시 실행되므로 리스너를 한 번만 달도록 막는다(`ThemeProvider.astro`).
+- 페이지 교체(ClientRouter)에서 조심할 것 둘:
+  - 들어오는 문서의 `<html>`에는 테마 클래스가 없다(서버는 테마를 모른다). `ThemeProvider.astro`가 `astro:before-swap`에서 들어올 문서에 미리 `dark`를 넣는다. 교체 뒤에 넣으면 새 페이지가 잠깐 라이트로 스타일되어, 다크 모드에서 색 전환이 있는 요소(카드, 링크, 칩)가 흰색에서 어두워지며 번쩍인다. `<html>`에 상태를 더 둘 때도 같은 방법을 쓴다.
+  - `transition:persist`인 요소(헤더, 배경)는 옛 페이지에서 떼어 새 페이지에 다시 붙는다. 다시 붙은 요소에서는 끝난 CSS 애니메이션이 처음부터 다시 돈다. `liquid-motion.ts`("What is kept from page to page")가 교체 전에 끝나 있던 애니메이션을 교체 뒤에 다시 끝낸다.
 
 ## 콘텐츠/스키마 규칙
 
