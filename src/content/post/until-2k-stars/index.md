@@ -13,9 +13,9 @@ However, as I received a lot of encouragement and feedback, the project evolved 
 
 <a href="https://star-history.com/#Jonghakseo/chrome-extension-boilerplate-react-vite&Date">
  <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=Jonghakseo/chrome-extension-boilerplate-react-vite&type=Date&theme=dark" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=Jonghakseo/chrome-extension-boilerplate-react-vite&type=Date" />
-   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=Jonghakseo/chrome-extension-boilerplate-react-vite&type=Date" />
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=jonghakseo/chrome-extension-boilerplate-react-vite&type=Date&theme=dark" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=jonghakseo/chrome-extension-boilerplate-react-vite&type=Date" />
+   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=jonghakseo/chrome-extension-boilerplate-react-vite&type=Date" width="800" height="533" />
  </picture>
 </a>
 
