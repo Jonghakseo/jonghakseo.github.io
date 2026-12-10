@@ -22,7 +22,7 @@ export default defineConfig({
 	build: { inlineStylesheets: "always" },
 	markdown: {
 		remarkPlugins: [remarkUnwrapImages, remarkReadingTime],
-		rehypePlugins: [rehypeImageOptimization],
+		rehypePlugins: [rehypeMediaLoading],
 		remarkRehype: { footnoteLabelProperties: { className: [""] } },
 		shikiConfig: {
 			theme: "dracula",
@@ -65,10 +65,10 @@ function rawFonts(ext: Array<string>) {
 /** An image in the first blocks of an article is in its first screen, on a phone too. */
 const OPENING_BLOCKS = 3;
 
-// Rehype plugin: images load lazily (loading="lazy", decoding="async"), except an article's first
-// image when it opens the article. That one is in the first screen and often the largest thing in
-// it (the LCP), so it is fetched at once and ahead of the other images.
-function rehypeImageOptimization() {
+// Rehype plugin: images and embeds load lazily (loading="lazy", decoding="async"), except an
+// article's first image when it opens the article. That one is in the first screen and often the
+// largest thing in it (the LCP), so it is fetched at once and ahead of the other images.
+function rehypeMediaLoading() {
 	return (tree: Root) => {
 		let lead: Element | undefined;
 		for (const block of tree.children
@@ -86,6 +86,11 @@ function rehypeImageOptimization() {
 			// Lower case, the attribute's own name: Astro hands a local image's properties to getImage,
 			// which reads `fetchpriority` (and would add its own "auto" beside a `fetchPriority`).
 			if (node === lead) node.properties.fetchpriority ??= "high";
+		});
+		// An embed written as HTML (a video) is still raw HTML here. A YouTube player is over 1 MB of
+		// script: it comes when the reader nears it.
+		visit(tree, "raw", (node) => {
+			node.value = node.value.replace(/<iframe\b(?![^>]*\sloading=)/gi, '<iframe loading="lazy"');
 		});
 	};
 }
