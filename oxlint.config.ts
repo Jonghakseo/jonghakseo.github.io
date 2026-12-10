@@ -22,9 +22,12 @@ const ui = {
 	message: "utils, data and the site config sit below the UI: they don't import it.",
 };
 
-type Restriction = { name: string } | { regex: string };
-const restrict = (paths: Restriction[], patterns: Restriction[]) =>
-	["error", { paths, patterns }] as const;
+type Path = { name: string; importNames: string[]; message: string };
+type Pattern = { regex: string; message: string };
+const restrict = (
+	paths: Path[],
+	patterns: Pattern[],
+): ["error", { paths: Path[]; patterns: Pattern[] }] => ["error", { paths, patterns }];
 
 export default defineConfig({
 	plugins: ["typescript", "unicorn", "oxc", "react", "jsx-a11y", "import"],

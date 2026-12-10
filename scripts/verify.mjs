@@ -8,6 +8,7 @@ import { spawn } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { stripVTControlCharacters } from "node:util";
 
 /** Step name: the package.json script it runs. Quick ones first. */
 const STEPS = {
@@ -53,6 +54,7 @@ function run(command, args) {
 		let output = "";
 		child.stdout.on("data", (data) => (output += data));
 		child.stderr.on("data", (data) => (output += data));
-		child.on("close", (code) => resolve({ code, output }));
+		// Some tools colour their output whatever the environment says: the codes are noise in a log.
+		child.on("close", (code) => resolve({ code, output: stripVTControlCharacters(output) }));
 	});
 }
