@@ -24,8 +24,8 @@
 	},
 	"files": {
 		"AGENTS.md": {
-			"bytes": 10472,
-			"why": "Being cut down to an index."
+			"bytes": 4096,
+			"why": "Every session reads it whole: it is an index, and the rest is in docs/agents/."
 		}
 	}
 }

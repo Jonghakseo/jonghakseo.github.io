@@ -17,36 +17,43 @@ Liquid Glass UI는 npm 패키지가 아니라 파일을 복사해 쓰는 키트�
 
 패키지 매니저는 `pnpm`(`packageManager` 필드에 고정), Node 버전은 `.nvmrc` 기준입니다.
 
-| Command          | Action                                    |
-| :--------------- | :---------------------------------------- |
-| `pnpm install`   | 의존성 설치                               |
-| `pnpm dev`       | 로컬 개발 서버 실행                       |
-| `pnpm build`     | `./dist`로 프로덕션 빌드                  |
-| `pnpm postbuild` | Pagefind 검색 인덱스 생성 (build 후 자동) |
-| `pnpm preview`   | 빌드 결과 로컬 미리보기                   |
-| `pnpm lint`      | Oxlint 검사                               |
-| `pnpm check`     | Astro 및 TypeScript 타입 검사             |
-| `pnpm test`      | 글 언어·게시일·수정일 메타 렌더링 검사    |
-| `pnpm format`    | Oxfmt 포맷 (`format:check`는 검사만)      |
+| Command                   | Action                                                          |
+| :------------------------ | :-------------------------------------------------------------- |
+| `pnpm install`            | 의존성 설치 (커밋 훅도 설치)                                    |
+| `pnpm dev`                | 로컬 개발 서버 실행                                             |
+| `pnpm build`              | `./dist`로 프로덕션 빌드 (Pagefind 검색 인덱스 포함)            |
+| `pnpm preview`            | 빌드 결과 로컬 미리보기                                         |
+| `pnpm new-post <slug>`    | 글 뼈대 만들기 (`--lang en`, `--translate`)                     |
+| `pnpm verify`             | lint·format·guard·생성 파일·knip·타입·테스트를 한 번에          |
+| `pnpm format`             | Oxfmt 포맷 (`format:check`는 검사만)                            |
+| `pnpm generate:logo`      | 로고·파비콘·앱 아이콘 다시 만들기 (`scripts/logo/palettes.mjs`) |
+| `pnpm generate:wallpaper` | 배경과 그 띠 다시 만들기                                        |
+
+커밋할 때 훅(`lefthook.yml`)이 스테이징된 파일을 포맷하고 lint와 구조 검사(`scripts/guard.mjs`)를 돌립니다. 검사의 종류와 규칙은 `docs/agents/guards.md`에 있습니다.
 
 ## Structure
 
 ```
 src/
-├── pages/          # 라우트 (index, about, posts, tags, rss.xml, og-image)
+├── pages/          # 라우트 (index, about, posts, tags, translations, rss.xml, og-image)
 ├── layouts/        # Base, BlogPost 레이아웃
-├── components/     # 공통 UI + blog 전용 컴포넌트
+├── components/     # 공통 UI, blog 전용, glass(유리 아일랜드), liquid-glass(키트 원본)
+├── scripts/        # 클라이언트 스크립트 (모션, 언어 토글)
+├── styles/         # global.css(진입점)와 주제별 스타일
 ├── content/post/   # 블로그 글 (디렉터리명 = slug)
+├── data/           # 타입, About 페이지 내용
 ├── utils/          # 날짜/포스트 정렬/TOC/reading-time
 └── site.config.ts  # 사이트 메타 및 메뉴
+scripts/            # 생성 스크립트, new-post, guard, verify
+docs/agents/        # 코드를 고치기 전에 읽는 문서 (AGENTS.md에서 연결)
 public/             # 정적 자산 (favicon, fonts, resume 등)
 ```
 
-주요 설정 파일: `astro.config.ts` (도메인·마크다운 플러그인), `src/content/config.ts` (포스트 스키마), `src/styles/global.css` (Tailwind 테마), `tailwind.config.mts` (typography 플러그인 설정)
+주요 설정 파일: `astro.config.ts` (도메인·마크다운 플러그인), `src/content/config.ts` (포스트 스키마), `src/styles/global.css` (Tailwind 진입점), `tailwind.config.mts` (typography 플러그인 설정), `oxlint.config.ts` (린트와 의존 방향)
 
 ## Writing a post
 
-`src/content/post/<slug>/index.md`를 추가하면 디렉터리명이 그대로 URL slug가 됩니다. 스키마는 `src/content/config.ts`에서 zod로 검증합니다.
+`pnpm new-post <slug>`가 `src/content/post/<slug>/index.md`를 오늘 날짜로 만듭니다(영어 글은 `--lang en`). 디렉터리명이 그대로 URL slug가 됩니다. 스키마는 `src/content/config.ts`에서 zod로 검증하므로, 제목과 설명을 채우기 전에는 빌드가 멈춥니다.
 
 | Property (\* required) | Description                                     |
 | ---------------------- | ----------------------------------------------- |
@@ -65,14 +72,15 @@ public/             # 정적 자산 (favicon, fonts, resume 등)
 
 번역본은 별도 글로 노출되지 않고 원문 페이지의 언어 토글로 전환됩니다.
 
+- `pnpm new-post my-post --translate`가 번역본(`my-post-en`, 원문이 영어면 `-ko`)을 만들고 원문에 `translationSlug`를 적음
 - 원문(예: `my-post`)에 `translationSlug: "my-post-en"`을 지정
-- 번역본(`my-post-en`)은 `lang`과 `translationQuality`만 지정하고 `translationSlug`는 비워둠
+- 번역본(`my-post-en`)은 원문과 다른 `lang`과 `translationQuality`를 지정하고 `translationSlug`는 비워둠(`pnpm guard`가 검사)
 - 번역본은 목록·RSS·사이트맵에서 제외되고 `/translations/<slug>/`로만 빌드됨
 - 글의 HTML 언어와 OG locale은 `lang`을 따름. 검색은 `--force-language en`으로 통합 인덱스를 생성해 현재 페이지 언어와 관계없이 모든 원문을 검색함
 
 ## Deploy
 
-`.github/workflows/deploy.yml`이 PR과 `main` push에서 린트·타입 검사·메타 렌더링 테스트·프로덕션 빌드를 실행합니다. PR에서는 배포하지 않으며, `main` push 또는 수동 실행에서만 GitHub Pages로 배포합니다.
+`.github/workflows/deploy.yml`이 PR과 `main` push에서 `pnpm verify`(린트·포맷·구조 검사·생성 파일·knip·타입 검사·메타 렌더링 테스트)와 프로덕션 빌드를 실행합니다. PR에서는 배포하지 않으며, `main` push 또는 수동 실행에서만 GitHub Pages로 배포합니다.
 
 ## Credit
 

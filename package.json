@@ -7,6 +7,7 @@
 		"build": "astro build",
 		"postbuild": "pagefind --site dist --force-language en",
 		"preview": "astro preview",
+		"new-post": "node scripts/new-post.mjs",
 		"generate:logo": "node scripts/generate-logo.mjs",
 		"generate:wallpaper": "node scripts/generate-wallpaper.mjs",
 		"generated:check": "node scripts/generate-logo.mjs --check && node scripts/generate-wallpaper.mjs --check",

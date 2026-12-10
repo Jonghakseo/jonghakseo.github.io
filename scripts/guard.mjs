@@ -11,11 +11,13 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { budgets } from "./guard/budgets.mjs";
+import { content } from "./guard/content.mjs";
 import { css } from "./guard/css.mjs";
+import { docs } from "./guard/docs.mjs";
 import { generated } from "./guard/generated.mjs";
 import { kit, recordKit } from "./guard/kit.mjs";
 
-const rules = [...css, ...budgets, ...generated, ...kit];
+const rules = [...css, ...budgets, ...generated, ...kit, ...content, ...docs];
 
 const KIT = "src/components/liquid-glass/";
 
