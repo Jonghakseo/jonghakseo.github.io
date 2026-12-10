@@ -1,6 +1,6 @@
 ---
 title: "메타프로그래밍"
-publishDate: "2023/09/10"
+publishDate: "2023-09-10"
 description: "메타프로그래밍이란 무엇인지에 대한 글입니다."
 tags: ["typescript"]
 lang: "ko"

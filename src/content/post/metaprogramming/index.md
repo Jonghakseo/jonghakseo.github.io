@@ -1,6 +1,6 @@
 ---
 title: "Metaprogramming"
-publishDate: "2023/09/10"
+publishDate: "2023-09-10"
 description: "This post is about metaprogramming. What is meta programming?"
 tags: ["typescript"]
 lang: "en"

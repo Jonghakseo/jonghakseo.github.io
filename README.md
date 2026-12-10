@@ -55,18 +55,18 @@ public/             # 정적 자산 (favicon, fonts, resume 등)
 
 `pnpm new-post <slug>`가 `src/content/post/<slug>/index.md`를 오늘 날짜로 만듭니다(영어 글은 `--lang en`). 디렉터리명이 그대로 URL slug가 됩니다. 스키마는 `src/content/config.ts`에서 zod로 검증하므로, 제목과 설명을 채우기 전에는 빌드가 멈춥니다.
 
-| Property (\* required) | Description                                     |
-| ---------------------- | ----------------------------------------------- |
-| `title` \*             | 최대 60자                                       |
-| `description` \*       | 20~160자. SEO description으로 사용              |
-| `publishDate` \*       | `YYYY-MM-DD`                                    |
-| `updatedDate`          | 지정하면 목록 정렬이 이 값을 우선 사용          |
-| `tags`                 | 소문자로 정규화 + 중복 제거                     |
-| `coverImage`           | `{ src, alt }`                                  |
-| `ogImage`              | 생략하면 Satori로 자동 생성                     |
-| `lang`                 | `ko` \| `en` (기본 `en`)                        |
-| `translationSlug`      | 번역본 slug. 지정 시 본문 상단에 언어 토글 노출 |
-| `translationQuality`   | `draft` \| `reviewed` \| `final`                |
+| Property (\* required) | Description                                          |
+| ---------------------- | ---------------------------------------------------- |
+| `title` \*             | 최대 60자                                            |
+| `description` \*       | 20~160자. SEO description으로 사용                   |
+| `publishDate` \*       | `YYYY-MM-DD`                                         |
+| `updatedDate`          | `YYYY-MM-DD`. 지정하면 목록 정렬이 이 값을 우선 사용 |
+| `tags`                 | 소문자로 정규화 + 중복 제거                          |
+| `coverImage`           | `{ src, alt }`                                       |
+| `ogImage`              | 생략하면 Satori로 자동 생성                          |
+| `lang`                 | `ko` \| `en` (기본 `en`)                             |
+| `translationSlug`      | 번역본 slug. 지정 시 본문 상단에 언어 토글 노출      |
+| `translationQuality`   | `draft` \| `reviewed` \| `final`                     |
 
 ### 번역본
 

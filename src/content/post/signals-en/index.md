@@ -1,6 +1,6 @@
 ---
 title: "Signals"
-publishDate: "2023/12/23"
+publishDate: "2023-12-23"
 description: "What are signals and why are they gaining attention in the frontend ecosystem?"
 tags: ["react", "typescript"]
 lang: "en"

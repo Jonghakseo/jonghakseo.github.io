@@ -18,6 +18,9 @@ export const siteConfig: SiteConfig = {
 			day: "numeric",
 			month: "short",
 			year: "numeric",
+			// A post's dates are days at midnight UTC (src/content/config.ts): shown in UTC, they are the
+			// same day wherever the site is built.
+			timeZone: "UTC",
 		},
 	},
 };
