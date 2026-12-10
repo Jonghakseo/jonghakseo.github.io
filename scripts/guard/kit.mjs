@@ -19,6 +19,7 @@ export const kit = [
 		doc: `${DIR}README.md`,
 		check(repo) {
 			if (!repo.exists(MANIFEST)) {
+				if (!kitFiles(repo).length) return [];
 				return [
 					{ file: MANIFEST, message: "missing: record the kit with pnpm guard --record-kit" },
 				];

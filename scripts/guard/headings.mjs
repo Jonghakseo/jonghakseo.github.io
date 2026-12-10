@@ -16,8 +16,11 @@ export function anchors(text) {
 	return found;
 }
 
-/** GitHub's anchor for a heading: lower case, punctuation dropped, spaces as hyphens. */
-function slug(heading) {
+/**
+ * GitHub's anchor for a heading, and Astro's slug for a post's folder (github-slugger): lower case,
+ * punctuation dropped, spaces as hyphens.
+ */
+export function slug(heading) {
 	return heading
 		.toLowerCase()
 		.replace(/[^\p{L}\p{M}\p{N}_\s-]/gu, "")

@@ -5,9 +5,6 @@
 //   pnpm guard                the working tree: tracked files, and new ones not ignored
 //   pnpm guard --cached       only the files in the index (the pre-commit hook)
 //   pnpm guard --record-kit   after upgrading the Liquid Glass kit: record its files as copied
-//
-// A line opts out of one rule with a comment naming it and saying why, on that line or on a
-// comment-only line above it: `guard-allow css/no-important: <why>`.
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -39,8 +36,10 @@ const problems = [];
 for (const rule of rules) {
 	const missing = missingDoc(rule.doc);
 	if (missing) problems.push({ rule, file: "scripts/guard", message: missing });
-	for (const found of await rule.check(repo)) {
-		if (!allowed(found, rule.id)) problems.push({ rule, ...found });
+	try {
+		for (const found of await rule.check(repo)) problems.push({ rule, ...found });
+	} catch (error) {
+		problems.push({ rule, file: "scripts/guard", message: error.message });
 	}
 }
 
@@ -87,6 +86,9 @@ function createRepo({ cached }) {
 
 	const contents = new Map();
 	const bytes = (file) => {
+		if (!listed.has(file)) {
+			throw new Error(`${file} is not in the ${cached ? "index" : "working tree"}`);
+		}
 		if (!contents.has(file)) {
 			if (!cached) contents.set(file, readFileSync(file));
 			else {
@@ -144,20 +146,4 @@ function missingDoc(doc) {
 		return `rule's doc ${doc}: ${file} has no heading #${anchor}`;
 	}
 	return "";
-}
-
-/**
- * Whether a line opts out of a rule: `guard-allow <id>: <why>` on the line, or on a comment-only line
- * above it. Without a why it does not count.
- */
-function allowed({ file, line }, id) {
-	if (!line || !repo.exists(file)) return false;
-	const lines = repo.read(file).split("\n");
-	const escaped = id.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
-	const allow = new RegExp(`guard-allow ${escaped}:\\s*(?!\\*/|-->)[^\\s*]`);
-	const above = lines[line - 2] ?? "";
-	return (
-		allow.test(lines[line - 1] ?? "") ||
-		(/^\s*(\/\/|\/\*|\*|<!--|\{\/\*)/.test(above) && allow.test(above))
-	);
 }

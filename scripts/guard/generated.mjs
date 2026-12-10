@@ -8,7 +8,10 @@ export const generated = [
 		id: "generated/listed",
 		doc: "docs/agents/guards.md#generated",
 		check(repo) {
-			const formatter = JSON.parse(repo.read(".oxfmtrc.json")).ignorePatterns ?? [];
+			// An entry may be anchored with a leading /: compared without it.
+			const formatter = (JSON.parse(repo.read(".oxfmtrc.json")).ignorePatterns ?? []).map((entry) =>
+				entry.replace(/^\//, ""),
+			);
 			const searches = repo.exists(".ignore")
 				? repo
 						.read(".ignore")

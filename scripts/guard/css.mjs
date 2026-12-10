@@ -47,9 +47,9 @@ export const css = [
 		doc: DOC,
 		check: (repo) =>
 			repo.own
-				.filter((file) => /\.(astro|tsx?)$/.test(file))
+				.filter((file) => /\.(astro|tsx?|css)$/.test(file))
 				.flatMap((file) =>
-					importantUtilities(repo.read(file)).map((line) => ({
+					lineOf(repo.read(file), IMPORTANT_UTILITY).map((line) => ({
 						file,
 						line,
 						message:
@@ -96,46 +96,10 @@ function lineOf(text, pattern) {
 	return text.split("\n").flatMap((line, index) => (pattern.test(line) ? [index + 1] : []));
 }
 
-const GUARDED = /^(bg|border|shadow|ring|backdrop)(-|$)/;
-
 /**
- * The lines with a Tailwind important modifier (`!bg-white`, `bg-white!`, `sm:!border`) on a utility
- * the kit's [data-glass-ready] rule clears. Classes are looked for in string literals only, so code
- * such as `!shadow` (not) is left alone, and comments are blanked first so an apostrophe in one
- * doesn't open a string; `!px-0` and other utilities are fine.
+ * A Tailwind important modifier on the utilities whose properties the kit's `[data-glass-ready]` rule
+ * (src/components/liquid-glass/glass-layer.tsx) clears: `!bg-x`, `sm:!bg-x`, `@apply !bg-x` before,
+ * or `bg-x!` after (then whitespace, a quote, a backtick, `;` or the line's end).
  */
-function importantUtilities(source) {
-	const text = source
-		.replace(/\/\*[^]*?\*\/|<!--[^]*?-->/g, blank)
-		.replace(/(^|\s)\/\/.*$/gm, (comment) => blank(comment));
-	const lines = [];
-	for (const literal of text.matchAll(/"[^"\n]*"|'[^'\n]*'|`[^`]*`/g)) {
-		let at = literal.index;
-		for (const token of literal[0].split(/(\s+)/)) {
-			const utility = splitVariants(token.replace(/^["'`]|["'`]$/g, "")).at(-1) ?? "";
-			const important = utility.startsWith("!")
-				? utility.slice(1)
-				: utility.endsWith("!")
-					? utility.slice(0, -1)
-					: "";
-			if (GUARDED.test(important)) lines.push(lineAt(text, at));
-			at += token.length;
-		}
-	}
-	return [...new Set(lines)];
-}
-
-/** A class's variants and utility: `[&_svg]:!size-7` → `[&_svg]`, `!size-7`. */
-function splitVariants(token) {
-	const parts = [""];
-	let depth = 0;
-	for (const char of token) {
-		if (char === "[" || char === "(") depth++;
-		if (char === "]" || char === ")") depth--;
-		if (char === ":" && depth === 0) parts.push("");
-		else parts[parts.length - 1] += char;
-	}
-	return parts;
-}
-
-const lineAt = (text, index) => text.slice(0, index).split("\n").length;
+const IMPORTANT_UTILITY =
+	/(?:^|[\s"'`:])!(?:bg|border|shadow|ring|backdrop)(?:-|(?=[\s"'`]|$))|(?:^|[\s"'`:])(?:bg|border|shadow|ring|backdrop)(?:-[^\s"'`;]*)?!(?=[\s"'`;]|$)/;

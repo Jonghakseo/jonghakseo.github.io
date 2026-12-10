@@ -1,5 +1,15 @@
 // The docs an agent reads before a change point at code that is there: every path they name exists,
 // and AGENTS.md maps every folder directly under src/, every route and every doc in docs/agents/.
+//
+// docs/paths, exactly:
+// - A link target `](…)` that is not a URL is a file or folder beside the doc (from the root when it
+//   starts with /), and its `#anchor` (or a bare `#anchor`: the doc itself) names one of the markdown
+//   file's headings.
+// - A `code` span is a path when it holds no whitespace, <, >, … or *, doesn't start with @, -, ./, ../,
+//   ~, # or a URL scheme, isn't a dot and one word (`.md`, `.nvmrc`, `.wallpaper`), and, with a `#…`
+//   suffix dropped, ends in / or a known extension (so a rule id such as `docs/map` is not one). With
+//   a / and a top folder of the repository as its first segment, it is a file or folder from the root
+//   or beside the doc; without a /, it is the name of some file. Anything else is not a path.
 import { posix } from "node:path";
 import { anchors, prose } from "./headings.mjs";
 
@@ -7,6 +17,7 @@ const DOCS =
 	/^(AGENTS\.md|README\.md|docs\/agents\/.+\.md|src\/components\/liquid-glass\/README\.md)$/;
 const EXTENSIONS =
 	/\.(astro|cjs|css|html|ico|jpe?g|js|json|jsonc|jsx|md|mdx|mjs|mts|pdf|png|svg|ts|tsx|ttf|webmanifest|webp|woff2?|ya?ml)$/;
+const URL_SCHEME = /^[a-z][\w+.-]*:/i;
 
 export const docs = [
 	{
@@ -15,9 +26,16 @@ export const docs = [
 		check(repo) {
 			const problems = [];
 			for (const file of repo.files.filter((f) => DOCS.test(f))) {
-				for (const { path, line, link, folders } of mentions(repo.read(file))) {
-					const message = link ? checkLink(repo, file, path) : checkSpan(repo, file, path, folders);
-					if (message) problems.push({ file, line, message });
+				for (const { content, line } of prose(repo.read(file))) {
+					const spans = [...content.matchAll(/`([^`]+)`/g)].map(([, span]) => span);
+					const links = content
+						.replace(/`[^`]*`/g, "")
+						.matchAll(/\]\(<?([^)\s>]+)>?(?:\s+"[^"]*")?\)/g);
+					const messages = [
+						...spans.map((span) => checkSpan(repo, file, span)),
+						...[...links].map(([, target]) => checkLink(repo, file, target)),
+					];
+					for (const message of messages.filter(Boolean)) problems.push({ file, line, message });
 				}
 			}
 			return problems;
@@ -56,111 +74,28 @@ export const docs = [
 	},
 ];
 
-/**
- * The `code` spans and link targets of a markdown text, outside fenced blocks, with their lines and
- * the folders the same line names (`src/scripts/`), for a file name given alone in a list.
- */
-function mentions(text) {
-	const found = [];
-	for (const { content, line } of prose(text)) {
-		const spans = [...content.matchAll(/`([^`]+)`/g)].map(([, span]) => span);
-		const folders = spans.filter((span) => /^[\w.-][^\s<>…*]*\/$/.test(span));
-		for (const path of spans) found.push({ path, line, folders });
-		const outside = content.replace(/`[^`]*`/g, "");
-		for (const [, path] of outside.matchAll(/\]\(<?([^)\s>]+)>?(?:\s+"[^"]*")?\)/g)) {
-			found.push({ path, line, link: true });
-		}
-	}
-	return found;
-}
-
-/** A link's target: a file or folder beside the doc (or from the root with /), and its anchor. */
 function checkLink(repo, doc, target) {
-	if (/^[a-z][\w+.-]*:/i.test(target)) return ""; // https:, mailto:
-	const [path, anchor] = splitAnchor(decode(target));
+	if (URL_SCHEME.test(target)) return "";
+	const at = target.indexOf("#");
+	const path = at < 0 ? target : target.slice(0, at);
 	const file = path
 		? posix.normalize(path.startsWith("/") ? path.slice(1) : posix.join(posix.dirname(doc), path))
 		: doc;
 	if (file.startsWith("../") || !repo.exists(file)) return `${target} is not there`;
-	return checkAnchor(repo, file, anchor, target);
+	const anchor = at < 0 ? "" : target.slice(at + 1);
+	if (!anchor || !/\.mdx?$/.test(file) || anchors(repo.read(file)).has(anchor)) return "";
+	return `${target}: ${file} has no heading #${anchor}`;
 }
 
-/**
- * A `code` span that is a path in this repository, checked; anything else (a URL, a package
- * `@ui-sdk/core`, an alias `@/utils`, a placeholder `post/<slug>/index.md`, an extension `.md`, a
- * rule `docs/map`, a route `posts/[slug]`, a command's `./dist`) is left alone. A path is looked
- * for from the root, then beside the doc; a partial path (`motion/springs.ts`) is the end of some
- * file's path; a folder or glob is checked when its top folder is there. A file name alone is at the
- * root, beside the doc, or in a folder the same line names (anywhere when the line names none).
- */
-function checkSpan(repo, doc, span, folders) {
-	const [path, anchor] = splitAnchor(span);
-	if (!path || /[\s<>…]|^(https?:|@|-)/.test(path)) return "";
-	const here = doc.includes("/") ? doc.slice(0, doc.lastIndexOf("/") + 1) : "";
-	const top = (p) => repo.exists(`${p.split("/")[0]}/`);
-	const missing = `${span} is not there`;
-
-	if (path.startsWith("./") || path.startsWith("../")) return ""; // a command's argument
-	// A dot and a name alone may be a file at the root (`.nvmrc`), an extension (`.md`) or a class
-	// (`.wallpaper`): nothing tells them apart, so it is left alone.
-	if (/^\.[^./]+$/.test(path)) return "";
-	if (!path.includes("/")) {
-		// A glob alone (`*.min.js`) is a pattern, not a file.
-		if (!EXTENSIONS.test(path) || path.includes("*")) return "";
-		const inFolders = folders
-			.map((folder) => [folder, here + folder].find((f) => repo.exists(f)))
-			.filter(Boolean);
-		const where = repo.files.filter((file) => file === path || file.endsWith(`/${path}`));
-		const file =
-			where.find((f) => f === path || f === here + path) ??
-			(inFolders.length
-				? where.find((f) => inFolders.some((folder) => f.startsWith(folder)))
-				: where[0]);
-		return file ? checkAnchor(repo, file, anchor, span) : missing;
+function checkSpan(repo, doc, span) {
+	if (/[\s<>…*]|^(@|-|\.\.?\/|~|#)/.test(span) || URL_SCHEME.test(span)) return "";
+	if (/^\.\w+$/.test(span)) return "";
+	const path = span.replace(/#.*/, "");
+	if (!EXTENSIONS.test(path) && !path.endsWith("/")) return "";
+	if (path.includes("/")) {
+		if (!repo.exists(`${path.split("/")[0]}/`)) return "";
+		const here = posix.dirname(doc) === "." ? "" : `${posix.dirname(doc)}/`;
+		return repo.exists(path) || repo.exists(here + path) ? "" : `${span} is not there`;
 	}
-	const glob = path.includes("*");
-	if (!EXTENSIONS.test(path) && !path.endsWith("/") && !glob) return "";
-	if ((path.endsWith("/") || glob) && !top(path)) return "";
-	if (glob) return found(repo, path) || found(repo, here + path) ? "" : missing;
-	const file = [path, here + path].find((p) => repo.exists(p));
-	if (file) return checkAnchor(repo, file, anchor, span);
-	if (path.endsWith("/")) return missing;
-	// A route pattern (`og-image/[slug].png`) is not a file path.
-	if (/[[\]]/.test(path)) return "";
-	const partial = repo.files.find((f) => f.endsWith(`/${path}`));
-	return partial ? checkAnchor(repo, partial, anchor, span) : missing;
-}
-
-function decode(text) {
-	try {
-		return decodeURI(text);
-	} catch {
-		return text;
-	}
-}
-
-function splitAnchor(text) {
-	const at = text.indexOf("#");
-	return at < 0 ? [text, ""] : [text.slice(0, at), text.slice(at + 1)];
-}
-
-/** A markdown file's anchor names one of its headings. */
-function checkAnchor(repo, file, anchor, mention) {
-	if (!anchor || !/\.mdx?$/.test(file)) return "";
-	return anchors(repo.read(file)).has(anchor)
-		? ""
-		: `${mention}: ${file} has no heading #${anchor}`;
-}
-
-/** A file or a folder of the repository, or what a glob in it matches. */
-function found(repo, path) {
-	if (!path.includes("*")) return repo.exists(path);
-	const glob = new RegExp(
-		`^${path
-			.replace(/\/$/, "")
-			.replace(/[.+?^${}()|[\]\\]/g, "\\$&")
-			.replace(/\*\*/g, ".+")
-			.replace(/\*/g, "[^/]+")}(/|$)`,
-	);
-	return repo.files.some((file) => glob.test(file));
+	return repo.files.some((f) => f === path || f.endsWith(`/${path}`)) ? "" : `${span} is not there`;
 }

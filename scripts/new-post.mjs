@@ -62,8 +62,8 @@ function translate() {
 	if (/^translationQuality:/m.test(head) || namedAsTranslation(slug))
 		fail(`${slug} is a translation: translate its original instead`);
 	const field = (name) => head.match(new RegExp(`^${name}:.*$`, "m"))?.[0];
-	// `tags: [a, b]` on one line, or `tags:` and a `- a` line under it for each.
-	const tags = head.match(/^tags:.*(?:\r?\n[ \t]*-.*)*/m)?.[0].replaceAll("\r", "");
+	// `tags:` and the lines that continue it: `- a` items, or a `[` list over several lines up to `]`.
+	const tags = head.match(/^tags:.*(?:\r?\n[-\] \t].*)*/m)?.[0].replaceAll("\r", "");
 	// The schema's default language is English.
 	const from = head.match(/^lang:\s*["']?(ko|en)/m)?.[1] ?? "en";
 	const target = `${slug}-${other(from)}`;
