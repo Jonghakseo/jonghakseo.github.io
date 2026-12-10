@@ -13,7 +13,6 @@
 			"@/liquid-glass/*": ["src/components/liquid-glass/*"],
 			"@/layouts/*": ["src/layouts/*.astro"],
 			"@/utils": ["src/utils/index.ts"],
-			"@/stores/*": ["src/stores/*"],
 			"@/data/*": ["src/data/*"],
 			"@/site-config": ["src/site.config.ts"]
 		}

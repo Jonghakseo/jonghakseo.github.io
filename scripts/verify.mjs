@@ -15,6 +15,7 @@ const STEPS = {
 	lint: "lint",
 	format: "format:check",
 	guard: "guard",
+	knip: "knip",
 	types: "check",
 	test: "test",
 };

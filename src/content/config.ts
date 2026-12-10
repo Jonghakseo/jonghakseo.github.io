@@ -35,8 +35,4 @@ const post = defineCollection({
 		}),
 });
 
-// The theme's sample posts, kept for reference and shown nowhere. Declared so Astro 5 doesn't have
-// to guess at the folder.
-const postLegacy = defineCollection({ type: "content" });
-
-export const collections = { post, "post-legacy": postLegacy };
+export const collections = { post };

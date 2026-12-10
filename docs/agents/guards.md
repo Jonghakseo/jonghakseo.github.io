@@ -18,6 +18,10 @@
 - `import/no-cycle`: 순환 import 금지.
 - `no-restricted-imports`로 의존 방향을 지킨다. pages → layouts → components → utils·data·site config 순서로만 import한다. Liquid Glass 키트(`src/components/liquid-glass/`)는 `src/components/glass/`에서만 쓴다. `astro:content`의 `getCollection`은 `src/utils/post.ts`에서만 쓰고, 다른 곳은 `getPosts()`를 쓴다(Astro 5는 컬렉션 순서를 보장하지 않는다).
 
+## knip (`knip.jsonc`)
+
+쓰이지 않는 파일·export·의존성을 찾는다. 키트는 원본 그대로 두므로 검사에서 뺀다. 손으로 돌리는 스크립트는 `package.json`의 scripts에 올려 두어야 knip이 진입점으로 본다.
+
 ## guard (`scripts/guard.mjs`)
 
 린트가 못 보는 규칙을 검사한다. 규칙은 `scripts/guard/<주제>.mjs`에 있다.

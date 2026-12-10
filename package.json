@@ -1,19 +1,20 @@
 {
-	"name": "astro-cactus",
-	"version": "3.2.0",
+	"name": "jonghakseo.github.io",
 	"private": true,
 	"type": "module",
 	"scripts": {
 		"dev": "astro dev",
-		"start": "astro dev",
 		"build": "astro build",
 		"postbuild": "pagefind --site dist --force-language en",
 		"preview": "astro preview",
+		"generate:logo": "node scripts/generate-logo.mjs",
+		"generate:wallpaper": "node scripts/generate-wallpaper.mjs",
 		"verify": "node scripts/verify.mjs",
 		"lint": "oxlint --deny-warnings",
 		"format": "oxfmt",
 		"format:check": "oxfmt --check",
 		"guard": "node scripts/guard.mjs",
+		"knip": "knip",
 		"check": "astro check",
 		"test": "node --test tests/*.test.mjs",
 		"prepare": "lefthook install"

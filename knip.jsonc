@@ -1,0 +1,9 @@
+{
+	"$schema": "https://unpkg.com/knip@6/schema.json",
+	// Unused files, exports and dependencies. Runs in `pnpm verify`.
+	// The Liquid Glass kit is copied in whole and kept as it is: what it exports and we don't use is
+	// not ours to remove.
+	"ignore": ["src/components/liquid-glass/**"],
+	// astro-icon reads its icon sets by name (`mdi:github` in SocialList.astro), not by import.
+	"ignoreDependencies": ["@iconify-json/mdi"],
+}

@@ -21,7 +21,7 @@ export function sortMDByDate(posts: Array<CollectionEntry<"post">>) {
 	});
 }
 
-export function getAllTags(posts: Array<CollectionEntry<"post">>) {
+function getAllTags(posts: Array<CollectionEntry<"post">>) {
 	return posts.flatMap((post) => [...post.data.tags]);
 }
 
