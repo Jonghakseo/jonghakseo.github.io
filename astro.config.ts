@@ -9,7 +9,7 @@ import remarkUnwrapImages from "remark-unwrap-images";
 import { remarkReadingTime } from "./src/utils/remark-reading-time.mjs";
 import fontSubset from "./scripts/font-subset.mjs";
 import { visit } from "unist-util-visit";
-import type { Root } from "hast";
+import type { Element, Root } from "hast";
 
 // https://astro.build/config
 export default defineConfig({
@@ -58,18 +58,30 @@ function rawFonts(ext: Array<string>) {
 	};
 }
 
-// Rehype plugin to add loading="lazy" and decoding="async" to all img elements
+/** An image in the first blocks of an article is in its first screen, on a phone too. */
+const OPENING_BLOCKS = 3;
+
+// Rehype plugin: images load lazily (loading="lazy", decoding="async"), except an article's first
+// image when it opens the article. That one is in the first screen and often the largest thing in
+// it (the LCP), so it is fetched at once and ahead of the other images.
 function rehypeImageOptimization() {
 	return (tree: Root) => {
+		let lead: Element | undefined;
+		for (const block of tree.children
+			.filter((node) => node.type === "element")
+			.slice(0, OPENING_BLOCKS)) {
+			visit(block, "element", (node) => {
+				if (node.tagName === "img") lead ??= node;
+			});
+			if (lead) break;
+		}
 		visit(tree, "element", (node) => {
-			if (node.tagName === "img") {
-				if (!node.properties.loading) {
-					node.properties.loading = "lazy";
-				}
-				if (!node.properties.decoding) {
-					node.properties.decoding = "async";
-				}
-			}
+			if (node.tagName !== "img") return;
+			node.properties.loading ??= node === lead ? "eager" : "lazy";
+			node.properties.decoding ??= "async";
+			// Lower case, the attribute's own name: Astro hands a local image's properties to getImage,
+			// which reads `fetchpriority` (and would add its own "auto" beside a `fetchPriority`).
+			if (node === lead) node.properties.fetchpriority ??= "high";
 		});
 	};
 }

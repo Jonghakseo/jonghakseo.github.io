@@ -34,6 +34,7 @@ Astro 5 정적 블로그(`astro-theme-cactus`를 고쳐 씀): TypeScript, Tailwi
 
 - 생성 파일(`.gitattributes`의 linguist-generated)은 손으로 고치지 않고 스크립트를 고쳐 다시 돌린다.
 - 페이지에 딸린 `<script>`는 방문당 한 번만 돈다(ClientRouter). 페이지마다 할 일은 `astro:page-load`에서 다시 한다.
+- 마크다운 플러그인(`astro.config.ts`)을 고친 뒤에는 `.astro/`를 지우고 빌드한다. 지우지 않으면 콘텐츠 캐시가 글을 예전 플러그인으로 렌더한 그대로 쓴다.
 
 ## 고치기 전에 읽을 곳
 
