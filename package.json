@@ -9,6 +9,7 @@
 		"preview": "astro preview",
 		"generate:logo": "node scripts/generate-logo.mjs",
 		"generate:wallpaper": "node scripts/generate-wallpaper.mjs",
+		"generated:check": "node scripts/generate-logo.mjs --check && node scripts/generate-wallpaper.mjs --check",
 		"verify": "node scripts/verify.mjs",
 		"lint": "oxlint --deny-warnings",
 		"format": "oxfmt",

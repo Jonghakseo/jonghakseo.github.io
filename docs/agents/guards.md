@@ -35,3 +35,11 @@
 
 - `limits`: 확장자별 한도. 코드는 줄 수, `.md`는 바이트.
 - `files`: 파일별 한도. `why`가 꼭 있어야 한다. 확장자 한도보다 느슨한 예외는 파일이 확장자 한도 안으로 줄면 필요 없으므로, guard가 항목을 지우라고 알려 준다.
+
+## generated
+
+생성 파일은 `.gitattributes`에 `linguist-generated`로 한 번만 적는다(정확한 경로만). 스크립트가 쓰고 손으로 고치지 않는다.
+
+- guard(`generated/listed`): 목록의 파일이 `.oxfmtrc.json`의 `ignorePatterns`(포매터가 건드리지 않게)와 `.ignore`(검색에서 빠져 스크립트가 검색되게)에도 있는지 본다.
+- `pnpm generated:check`(verify의 generated 단계): 파일이 스크립트가 쓰는 내용과 같은지 본다. `generate-logo.mjs --check`는 텍스트 출력(SVG, 팔레트 시트, manifest의 theme_color)을 그대로 비교하고, PNG·ICO는 플랫폼마다 래스터화가 조금 달라 비교하지 않는다. `generate-wallpaper.mjs --check`는 배경 띠 CSS의 색을 webp에서 다시 뽑아 채널마다 ±2 안인지 본다.
+- 생성 스크립트는 `package.json`의 `generate:logo`, `generate:wallpaper`로 돌린다.

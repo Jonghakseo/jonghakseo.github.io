@@ -1,0 +1,9 @@
+# Generated: written by a script, never by hand. Each is also in .ignore (left out of searches, so the
+# script is what a search finds) and in .oxfmtrc.json's ignorePatterns: `pnpm guard` checks.
+# Exact paths only: guard reads this list.
+pnpm-lock.yaml linguist-generated
+docs/logo-palettes.html linguist-generated
+public/icon.svg linguist-generated
+public/lost.svg linguist-generated
+src/assets/logo.svg linguist-generated
+src/styles/wallpaper-strip.css linguist-generated

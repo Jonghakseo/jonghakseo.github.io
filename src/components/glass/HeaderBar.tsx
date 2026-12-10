@@ -4,7 +4,7 @@ import { GlassLens } from "@/liquid-glass/glass-lens";
 import { MoonIcon, SearchIcon, SunIcon } from "./icons";
 import logoSvg from "@/assets/logo.svg?raw";
 
-/** The site's mark, inline so its parts can move (see "Logo" in global.css). */
+/** The site's mark, inline so its parts can move (see src/styles/logo.css). */
 const logo = logoSvg.replace(
 	"<svg ",
 	'<svg class="logo" width="28" height="28" aria-hidden="true" focusable="false" ',
@@ -88,7 +88,7 @@ export default function HeaderBar({ links, path: rendered }: Props) {
 
 	return (
 		<div className="flex items-center gap-2">
-			{/* Each piece condenses about its own middle as the page scrolls (see "header-piece" in global.css). */}
+			{/* Each piece condenses about its own middle as the page scrolls (see "header-piece" in src/styles/motion.css). */}
 			<div className="header-piece flex">
 				<GlassButton
 					asChild

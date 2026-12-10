@@ -6,7 +6,9 @@
 	"tabWidth": 2,
 	"useTabs": true,
 	"sortPackageJson": false,
-	"sortTailwindcss": { "stylesheet": "./src/styles/global.css" },
+	"sortTailwindcss": {
+		"stylesheet": "./src/styles/global.css"
+	},
 	"astro": true,
 	"ignorePatterns": [
 		"*.min.js",
@@ -18,6 +20,9 @@
 		"src/content",
 		"src/components/liquid-glass",
 		"src/styles/wallpaper-strip.css",
-		"docs/logo-palettes.html"
+		"docs/logo-palettes.html",
+		"public/icon.svg",
+		"public/lost.svg",
+		"src/assets/logo.svg"
 	]
 }

@@ -2,8 +2,9 @@
 // read them before a change, only when a change breaks one. Each problem names its rule and the doc
 // that explains it. Fast enough to run on every commit (lefthook.yml).
 //
-//   node scripts/guard.mjs           the working tree: tracked files, and new ones not ignored
-//   node scripts/guard.mjs --cached  only the files in the index (the pre-commit hook)
+//   pnpm guard                the working tree: tracked files, and new ones not ignored
+//   pnpm guard --cached       only the files in the index (the pre-commit hook)
+//   pnpm guard --record-kit   after upgrading the Liquid Glass kit: record its files as copied
 //
 // A line opts out of one rule with a comment naming it, on that line or the one above:
 // `guard-allow css/no-important: <why>`.
@@ -11,13 +12,20 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { budgets } from "./guard/budgets.mjs";
 import { css } from "./guard/css.mjs";
+import { generated } from "./guard/generated.mjs";
+import { kit, recordKit } from "./guard/kit.mjs";
 
-const rules = [...css, ...budgets];
+const rules = [...css, ...budgets, ...generated, ...kit];
 
 const KIT = "src/components/liquid-glass/";
 
 process.chdir(new URL("..", import.meta.url).pathname);
 const repo = createRepo({ cached: process.argv.includes("--cached") });
+if (process.argv.includes("--record-kit")) {
+	console.log(
+		`guard: recorded ${recordKit(repo)} kit files in src/components/liquid-glass/MANIFEST.json`,
+	);
+}
 
 const problems = [];
 for (const rule of rules) {

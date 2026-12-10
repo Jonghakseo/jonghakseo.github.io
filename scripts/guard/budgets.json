@@ -26,10 +26,6 @@
 		"AGENTS.md": {
 			"bytes": 10472,
 			"why": "Being cut down to an index."
-		},
-		"scripts/generate-logo.mjs": {
-			"lines": 475,
-			"why": "To be split."
 		}
 	}
 }

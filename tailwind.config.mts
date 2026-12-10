@@ -1,7 +1,7 @@
 import type { Config } from "tailwindcss";
 
-// Tailwind 4 is configured in src/styles/global.css. This file only customises the typography
-// plugin, which still reads its theme from a JS config (loaded there with @config).
+// Tailwind 4 is configured in src/styles/global.css and theme.css. This file only customises the
+// typography plugin, which still reads its theme from a JS config (global.css loads it: @config).
 
 const underline = (colour: string, offset: number) =>
 	`linear-gradient(transparent,transparent ${offset}px,hsl(var(--theme-${colour})) ${offset}px,hsl(var(--theme-${colour})))`;
@@ -25,7 +25,7 @@ export default {
 				},
 				DEFAULT: {
 					css: {
-						// The same underline as .cactus-link (global.css)
+						// The same underline as .cactus-link (src/styles/theme.css)
 						a: {
 							textDecorationLine: "none",
 							backgroundImage: underline("text", 5),

@@ -1,0 +1,8 @@
+# Left out of searches (rg, fd): generated files, whose source is the script that writes them. The
+# list is the linguist-generated one in .gitattributes (`pnpm guard` checks).
+/pnpm-lock.yaml
+/docs/logo-palettes.html
+/public/icon.svg
+/public/lost.svg
+/src/assets/logo.svg
+/src/styles/wallpaper-strip.css
