@@ -1,0 +1,185 @@
+/* ───────────── Liquid Glass ─────────────
+   The glass itself is Liquid Glass UI (src/components/liquid-glass), drawn in WebGL2. Here: the
+   wallpaper it bends, and the plain surfaces that sit beside it. */
+
+@layer components {
+	/* Soft colour field behind every page: glass needs something to bend and frost. */
+	.wallpaper {
+		position: fixed;
+		inset: 0;
+		z-index: -1;
+		pointer-events: none;
+	}
+	.wallpaper img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+	/* Fine grain over the scaled-up colour fields: dithers away banding and gives a paper-like finish. */
+	.wallpaper::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		background: url("/wallpaper/grain.png") repeat;
+		background-size: 128px 128px;
+	}
+	:root.dark .wallpaper::after {
+		opacity: 0.8;
+	}
+
+	/* What the glass bends in the wallpaper's place. The glass's picture of the page paints whatever
+	   is fixed last, so the wallpaper (fixed, behind everything) would come out in front of the
+	   article and be all the header's glass ever showed. It is kept out of that picture
+	   (data-glass-skip), and the page itself carries the wallpaper's top edge, where the header
+	   floats, as a gradient: hidden under the wallpaper on screen, in its right place behind the page
+	   for the glass. Laid out as the wallpaper's picture is (cover, centred, 3:2). Only as tall as
+	   that edge is true: clear glass further down the window would need more of the field. */
+	body {
+		background-image: var(--wallpaper-strip);
+		background-position: center top;
+		background-size: max(100vw, 150vh) 100%;
+		background-repeat: no-repeat;
+	}
+	.wallpaper .wallpaper-dark,
+	:root.dark .wallpaper .wallpaper-light {
+		display: none;
+	}
+	:root.dark .wallpaper .wallpaper-dark {
+		display: block;
+	}
+
+	/* Small static chips (tags, buttons driven by page scripts). */
+	.glass-chip {
+		@apply inline-flex items-center rounded-full border text-sm transition-colors;
+		border-color: rgb(255 255 255 / 0.55);
+		background: rgb(255 255 255 / 0.45);
+		box-shadow:
+			inset 0 1px 0 rgb(255 255 255 / 0.7),
+			0 4px 14px rgb(0 0 0 / 0.06);
+		backdrop-filter: blur(14px) saturate(1.8);
+	}
+	:root.dark .glass-chip {
+		border-color: rgb(255 255 255 / 0.12);
+		background: rgb(255 255 255 / 0.08);
+		box-shadow:
+			inset 0 1px 0 rgb(255 255 255 / 0.12),
+			0 4px 14px rgb(0 0 0 / 0.25);
+	}
+	.glass-chip:hover {
+		background: rgb(255 255 255 / 0.7);
+	}
+	:root.dark .glass-chip:hover {
+		background: rgb(255 255 255 / 0.16);
+	}
+
+	/* Search dialog: a frosted sheet over the page. */
+	.search-dialog {
+		border: 1px solid rgb(255 255 255 / 0.5);
+		background: hsl(var(--theme-bg) / 0.72);
+		box-shadow: 0 24px 80px rgb(0 0 0 / 0.18);
+		backdrop-filter: blur(28px) saturate(1.8);
+	}
+	:root.dark .search-dialog {
+		border-color: rgb(255 255 255 / 0.1);
+	}
+	.search-dialog::backdrop {
+		background: rgb(0 0 0 / 0.12);
+		backdrop-filter: blur(6px);
+	}
+}
+
+/* Unlayered: these are told apart from Tailwind's utilities by what they select, and a rule in a
+   cascade layer loses to any utility, however specific it is. */
+
+/* A post card is one big link: the title's link stretches over the whole glass. */
+.post-card-link::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	border-radius: inherit;
+}
+.post-card-link {
+	transition: color 160ms ease;
+}
+.post-card:hover .post-card-link {
+	color: hsl(var(--theme-accent));
+}
+.post-card:has(.post-card-link:focus-visible) {
+	outline: 2px solid hsl(var(--theme-accent));
+	outline-offset: 3px;
+}
+.post-card-link:focus-visible {
+	outline: none;
+}
+
+/* Article media and embeds sit on the article's glass. */
+#post-content img {
+	border-radius: 16px;
+}
+#post-content pre {
+	border-radius: 16px;
+}
+#post-content > a.not-prose {
+	border-radius: 18px;
+	border-color: rgb(255 255 255 / 0.55);
+	background: rgb(255 255 255 / 0.45);
+	box-shadow:
+		inset 0 1px 0 rgb(255 255 255 / 0.6),
+		0 4px 16px rgb(0 0 0 / 0.05);
+}
+#post-content > a.not-prose:hover {
+	background: rgb(255 255 255 / 0.7);
+}
+:root.dark #post-content > a.not-prose {
+	border-color: rgb(255 255 255 / 0.1);
+	background: rgb(255 255 255 / 0.06);
+	box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08);
+}
+:root.dark #post-content > a.not-prose:hover {
+	background: rgb(255 255 255 / 0.12);
+}
+#post-content > a.not-prose img {
+	border-radius: 10px;
+}
+
+@layer components {
+	/* Panels: plain surfaces for content, drawn as the kit's GlassCard draws its glass (the same
+	   tint, saturation, line and shadow), without a canvas. See Panel.astro. The card's 3px frost is
+	   left out: the wallpaper behind a panel is a soft blur already, and every glass button would
+	   have to blur its picture of each panel that scrolls under it. */
+	.glass-panel {
+		--panel-pressed: rgb(236 236 240 / 0.85);
+		position: relative;
+		border: 1px solid transparent;
+		border-radius: 28px;
+		background: rgb(255 255 255 / 0.85);
+		box-shadow:
+			0 16.5px 36px rgb(0 0 0 / 0.08),
+			0 26.4px 55.9px rgb(0 0 0 / 0.08);
+		backdrop-filter: saturate(1.5);
+	}
+	:root.dark .glass-panel {
+		--panel-pressed: rgb(70 70 70 / 0.62);
+		border-color: rgb(255 255 255 / 0.45);
+		background: rgb(40 40 40 / 0.62);
+	}
+
+	/* The header's tab bar: the track of the kit's tabs, frosted and tinted well past a panel's, so
+	   its labels read over whatever scrolls under it: a white picture on a dark page too. */
+	.header-nav {
+		background: rgb(255 255 255 / 0.75);
+		backdrop-filter: blur(10px) saturate(1.5);
+	}
+	:root.dark .header-nav {
+		background: rgb(24 24 27 / 0.78);
+	}
+}
+
+/* Until its glass draws (and for good where WebGL2 is missing) a glass button keeps the kit's CSS
+   look. On a dark page that look is paler than the glass it becomes: here it is as dark, so the
+   header doesn't flash as it hydrates. (Not !important: the drawn glass must still clear it.) */
+:root.dark #main-header :is(a, button)[data-glass-host]:not([data-glass-ready]) {
+	border-color: rgb(255 255 255 / 0.1);
+	background-color: rgb(0 0 0 / 0.6);
+}

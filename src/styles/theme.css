@@ -1,0 +1,103 @@
+/* Colours, fonts and the page's base elements: the theme every other stylesheet draws from. Light and
+   dark values are the --theme-* variables; Tailwind reads them as colours (bg-bgColor, text-accent…). */
+
+/* Dark mode follows the .dark class ThemeProvider.astro puts on <html>. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+	/* https://tailwindcss.com/docs/theme: the site's colours, read from the variables below */
+	--color-bgColor: hsl(var(--theme-bg));
+	--color-textColor: hsl(var(--theme-text));
+	--color-link: hsl(var(--theme-link));
+	--color-accent: hsl(var(--theme-accent));
+	--color-accent-2: hsl(var(--theme-accent-2));
+	--color-quote: hsl(var(--theme-quote));
+	--color-muted: hsl(var(--theme-muted));
+	--font-sans:
+		WantedSans, ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
+		"Segoe UI Symbol", "Noto Color Emoji";
+}
+
+@font-face {
+	font-family: "WantedSans";
+	font-display: swap;
+	src: url("/fonts/WantedSansVariable.woff2") format("woff2");
+}
+
+@layer base {
+	:root {
+		color-scheme: light;
+		--theme-bg: 0deg 0% 98%;
+		--theme-link: 172deg 18% 41%;
+		--theme-text: 203deg 11% 15%;
+		--theme-accent: 351deg 66% 48%;
+		--theme-accent-2: 0deg 0% 7%;
+		--theme-quote: 351deg 66% 48%;
+		--theme-muted: 215deg 10% 38%;
+	}
+
+	:root.dark {
+		color-scheme: dark;
+		--theme-bg: 210deg 6% 12%;
+		--theme-link: 330deg 49% 67%;
+		--theme-text: 220deg 3% 79%;
+		--theme-accent: 159deg 64% 45%;
+		--theme-accent-2: 0deg 0% 93%;
+		--theme-quote: 102deg 100% 86%;
+		--theme-muted: 220deg 6% 66%;
+	}
+
+	html {
+		@apply scroll-smooth;
+	}
+
+	/* Tailwind 4's reset leaves buttons with the arrow cursor. */
+	button:not(:disabled),
+	[role="button"]:not(:disabled) {
+		cursor: pointer;
+	}
+
+	html body {
+		@apply mx-auto flex min-h-screen max-w-5xl flex-col bg-bgColor px-4 pt-4 font-normal text-textColor antialiased sm:px-8 sm:pt-6;
+		font-family: WantedSans, sans-serif;
+	}
+
+	.video-container {
+		position: relative;
+		padding-bottom: 56.25%; /* 16:9 */
+		height: 0;
+	}
+	.video-container iframe {
+		position: absolute;
+		top: 0;
+		left: 0;
+		width: 100%;
+		height: 100%;
+	}
+}
+
+@layer components {
+	/* Underlined links, and page headings (from the Cactus theme). */
+	.cactus-link {
+		background-image: linear-gradient(
+			transparent,
+			transparent 5px,
+			hsl(var(--theme-text)) 5px,
+			hsl(var(--theme-text))
+		);
+		background-position: bottom;
+		background-repeat: repeat-x;
+		background-size: 100% 6px;
+	}
+	.cactus-link:hover {
+		background-image: linear-gradient(
+			transparent,
+			transparent 4px,
+			hsl(var(--theme-link)) 4px,
+			hsl(var(--theme-link))
+		);
+	}
+	.title {
+		@apply text-2xl font-semibold text-accent-2;
+	}
+}
