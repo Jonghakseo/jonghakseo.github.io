@@ -4,7 +4,7 @@
 
 `src/styles/global.css`가 진입점이다. Tailwind와 typography 플러그인, `tailwind.config.mts`(typography 설정만)를 불러오고, 아래 파일을 cascade 순서대로 import한다. `prefers-reduced-motion` 재정의는 각 파일의 끝에 둔다.
 
-- `src/styles/theme.css`: 색(`--theme-*`, 라이트·다크), 글꼴, 기본 요소, Cactus 링크와 제목
+- `src/styles/theme.css`: 색(`--theme-*`, 라이트·다크), 글꼴, 기본 요소, Cactus 링크와 제목. 글꼴은 전체 글꼴과, 빌드가 페이지에 쓰인 글자만 남겨 만드는 부분집합(`scripts/font-subset.mjs`) 두 면이다. 부분집합은 `dist`에만 있어 `pnpm dev`에서는 전체 글꼴을 쓴다
 - `src/styles/surfaces.css`: 배경, 칩, 검색 시트, 글 카드, 글 속 미디어, 패널, 헤더 탭바, 유리 버튼의 다크 대체 모양
 - `src/styles/jelly.css`: 패널의 눌림과 포인터 하이라이트
 - `src/styles/motion.css`: 스프링 곡선, 헤더 축소, 페이지 전환, 검색 시트·맨 위로 버튼·칩의 움직임

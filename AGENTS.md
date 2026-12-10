@@ -17,7 +17,7 @@ Astro 5 정적 블로그(`astro-theme-cactus`를 고쳐 씀): TypeScript, Tailwi
 - `src/assets/`: 이미지, OG 이미지 글꼴, 헤더가 인라인으로 쓰는 로고
 - `src/types/`: 타입 선언(Pagefind UI)
 - `src/site.config.ts`: 사이트 메타·메뉴
-- `scripts/`: 생성 스크립트(`generate-logo.mjs`, `generate-wallpaper.mjs`), `new-post.mjs`, `guard.mjs`, `verify.mjs`
+- `scripts/`: 생성 스크립트(`generate-logo.mjs`, `generate-wallpaper.mjs`), 빌드 뒤 글꼴을 쓰는 글자만 남기는 `font-subset.mjs`, `new-post.mjs`, `guard.mjs`, `verify.mjs`
 - 설정: `astro.config.ts`(도메인·마크다운 플러그인), `oxlint.config.ts`, `.oxfmtrc.json`, `knip.jsonc`, `lefthook.yml`
 
 ## 명령

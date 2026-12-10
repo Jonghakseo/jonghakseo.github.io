@@ -7,6 +7,7 @@ import sitemap from "@astrojs/sitemap";
 import icon from "astro-icon";
 import remarkUnwrapImages from "remark-unwrap-images";
 import { remarkReadingTime } from "./src/utils/remark-reading-time.mjs";
+import fontSubset from "./scripts/font-subset.mjs";
 import { visit } from "unist-util-visit";
 import type { Root } from "hast";
 
@@ -31,6 +32,7 @@ export default defineConfig({
 			filter: (page) => !page.includes("/translations/"),
 		}),
 		icon(),
+		fontSubset(),
 	],
 	vite: {
 		plugins: [tailwindcss(), rawFonts([".ttf", ".woff"])],
