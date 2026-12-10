@@ -1,0 +1,17 @@
+# Every commit, by hand or by an agent: formats what is staged, then stops a commit that breaks lint
+# or the structural guards. The slower checks (types, unused code, tests) are in `pnpm verify` and CI.
+# Installed by `pnpm install` (the prepare script).
+glob_matcher: doublestar
+
+pre-commit:
+  piped: true
+  jobs:
+    - name: format
+      glob: "**/*.{ts,tsx,mts,mjs,js,astro,css,json,md,yml,yaml}"
+      run: pnpm exec oxfmt --no-error-on-unmatched-pattern {staged_files}
+      stage_fixed: true
+    - name: lint
+      glob: "**/*.{ts,tsx,mts,mjs,js,astro}"
+      run: pnpm exec oxlint --deny-warnings --no-error-on-unmatched-pattern {staged_files}
+    - name: guard
+      run: node scripts/guard.mjs --cached

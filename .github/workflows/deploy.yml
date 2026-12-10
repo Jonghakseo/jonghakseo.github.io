@@ -29,14 +29,8 @@ jobs:
           cache: pnpm
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
-      - name: Lint
-        run: pnpm lint
-      - name: Check formatting
-        run: pnpm format:check
-      - name: Check types
-        run: pnpm check
-      - name: Test article metadata
-        run: pnpm test
+      - name: Verify (lint, format, guards, types, tests)
+        run: pnpm verify
       - name: Build site and search index
         run: pnpm build
       - name: Upload Pages artifact
