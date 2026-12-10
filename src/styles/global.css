@@ -2,6 +2,8 @@
 @plugin "@tailwindcss/typography";
 /* Only the typography plugin's customisation lives in the JS config. */
 @config "../../tailwind.config.mts";
+/* The wallpaper's top edge as a gradient, for the glass (generated: see "wallpaper" below). */
+@import "./wallpaper-strip.css";
 
 /* Dark mode follows the .dark class ThemeProvider.astro puts on <html>. */
 @custom-variant dark (&:where(.dark, .dark *));
@@ -131,6 +133,20 @@
 	}
 	:root.dark .wallpaper::after {
 		opacity: 0.8;
+	}
+
+	/* What the glass bends in the wallpaper's place. The glass's picture of the page paints whatever
+	   is fixed last, so the wallpaper (fixed, behind everything) would come out in front of the
+	   article and be all the header's glass ever showed. It is kept out of that picture
+	   (data-glass-skip), and the page itself carries the wallpaper's top edge, where the header
+	   floats, as a gradient: hidden under the wallpaper on screen, in its right place behind the page
+	   for the glass. Laid out as the wallpaper's picture is (cover, centred, 3:2). Only as tall as
+	   that edge is true: clear glass further down the window would need more of the field. */
+	body {
+		background-image: var(--wallpaper-strip);
+		background-position: center top;
+		background-size: max(100vw, 150vh) 100%;
+		background-repeat: no-repeat;
 	}
 	.wallpaper .wallpaper-dark,
 	:root.dark .wallpaper .wallpaper-light {
@@ -515,15 +531,31 @@
 	transition-duration: 0s;
 }
 
-/* The header condenses towards its top edge as the page scrolls down, and opens out as it scrolls
-   back (the script sets data-condensed). A transition on scale alone, so the compositor runs it; and
-   on the header rather than its glass, whose buttons would be restyled with it on every frame. */
-#main-header {
+/* The header condenses as the page scrolls down, and opens out as it scrolls back (the script sets
+   data-condensed). Each piece shrinks about its own middle, so a control stays under a pointer that
+   is on its way to it: scaled as one, the header slid its ends some 30px inwards, out from under a
+   click. A transition on scale alone, so the compositor runs it; and on a wrapper, because the kit
+   writes its glass's own scale as it swells. */
+.header-piece {
 	transform-origin: 50% 0;
 	transition: scale 520ms var(--spring-soft);
 }
-#main-header[data-condensed] {
+#main-header[data-condensed] .header-piece {
 	scale: 0.93;
+}
+
+/* The header outlives a page swap, so it sits out the cross-fade: it is shown live above the two
+   pictures of the page, its lens still travelling, and not as a picture of itself fading into
+   another. */
+#main-header {
+	view-transition-name: main-header;
+}
+::view-transition-group(main-header),
+::view-transition-new(main-header) {
+	animation: none;
+}
+::view-transition-old(main-header) {
+	display: none;
 }
 
 /* The search sheet and the back-to-top button come out of nothing, as glass does. */
@@ -701,7 +733,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-	#main-header[data-condensed] {
+	#main-header[data-condensed] .header-piece {
 		scale: 1;
 	}
 	.glass-panel[data-jelly][data-pressed] {

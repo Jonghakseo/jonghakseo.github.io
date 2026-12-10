@@ -376,7 +376,7 @@ function condense(on: boolean) {
 
 let scrolledTo = window.scrollY;
 let travelled = 0;
-/** While one page becomes the next, the header keeps its shape: the old page's picture of it and the live one line up. */
+/** While one page becomes the next, the header keeps its shape: the jump to the new page's scroll position is no scrolling. */
 let swapping = false;
 
 window.addEventListener(

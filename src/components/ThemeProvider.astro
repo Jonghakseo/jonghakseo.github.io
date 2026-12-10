@@ -21,11 +21,16 @@
 	// initial setup
 	setTheme(getUserPref());
 
-	// View Transitions hook to restore theme mode
-	document.addEventListener("astro:after-swap", () => setTheme(getUserPref()));
+	// This script runs again on every page a visit goes through: the listeners are added once.
+	if (!window.__themeListening) {
+		window.__themeListening = true;
 
-	// listen for theme-change custom event, fired in src/components/glass/HeaderBar.tsx
-	document.addEventListener("theme-change", (e) => {
-		setTheme(e.detail.theme);
-	});
+		// View Transitions hook to restore theme mode
+		document.addEventListener("astro:after-swap", () => setTheme(getUserPref()));
+
+		// listen for theme-change custom event, fired in src/components/glass/HeaderBar.tsx
+		document.addEventListener("theme-change", (e) => {
+			setTheme(e.detail.theme);
+		});
+	}
 </script>

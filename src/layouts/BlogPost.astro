@@ -27,18 +27,25 @@ const targetLang = lang === "ko" ? "en" : "ko";
 ---
 
 <script>
-	const scrollBtn = document.getElementById("to-top-btn") as HTMLButtonElement;
-	const targetHeader = document.getElementById("blog-hero") as HTMLDivElement;
+	// The back-to-top button shows once the article's heading has scrolled out of view. This script
+	// runs once in a visit, however many articles are read in it, so each article is set up as its
+	// page comes in: now, for the one that brought the script, and on every page load after.
+	let watching: IntersectionObserver | undefined;
 
-	function callback(entries: IntersectionObserverEntry[]) {
-		entries.forEach((entry) => {
-			// only show the scroll to top button when the heading is out of view
-			scrollBtn.dataset.show = (!entry.isIntersecting).toString();
+	function watchHeading() {
+		watching?.disconnect();
+		watching = undefined;
+		const button = document.getElementById("to-top-btn");
+		const heading = document.getElementById("blog-hero");
+		if (!button || !heading) return;
+		watching = new IntersectionObserver((entries) => {
+			for (const entry of entries) button.dataset.show = String(!entry.isIntersecting);
 		});
+		watching.observe(heading);
 	}
 
-	const observer = new IntersectionObserver(callback);
-	observer.observe(targetHeader);
+	watchHeading();
+	document.addEventListener("astro:page-load", watchHeading);
 </script>
 
 <script>

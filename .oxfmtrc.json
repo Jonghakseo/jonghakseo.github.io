@@ -17,6 +17,7 @@
 		".astro",
 		"src/content",
 		"src/components/liquid-glass",
+		"src/styles/wallpaper-strip.css",
 		"docs/logo-palettes.html"
 	]
 }
