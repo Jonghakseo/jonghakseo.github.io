@@ -2,7 +2,7 @@
 declare module "@pagefind/default-ui" {
 	export class PagefindUI {
 		constructor(options: {
-			element: string;
+			element: string | HTMLElement;
 			baseUrl?: string;
 			bundlePath?: string;
 			showImages?: boolean;
