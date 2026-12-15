@@ -13,12 +13,17 @@ export const experience: Array<{
 		roles: [
 			{
 				title: "Engineering Manager",
-				period: "2025.05 – Present",
-				desc: "Leading product and engineering initiatives around internal AI workflows, while supporting cross-functional adoption.",
+				period: "2026.01 – 2026.12",
+				desc: "Helped engineers take ownership of features across the stack and built AI tools that business teams could use independently.",
+			},
+			{
+				title: "Engineering Team Lead",
+				period: "2025.06 – 2025.12",
+				desc: "Led hiring and onboarding, introduced AI-assisted code reviews, and prepared the team for a shift to product engineering.",
 			},
 			{
 				title: "Frontend Lead",
-				period: "2023.12 – 2025.05",
+				period: "2023.12 – 2025.06",
 				desc: "Worked on frontend architecture, team productivity, performance, and developer experience improvements.",
 			},
 			{
