@@ -1,19 +1,32 @@
 ---
 import PageLayout from "@/layouts/Base";
 
+import { getLang } from "@/utils/i18n";
+
+const ko = getLang(Astro.url) === "ko";
 const meta = {
-	title: "Oops! You found a missing page!",
-	description: "Oops! It looks like this page is lost in space!",
+	title: ko ? "페이지를 찾을 수 없습니다" : "Page not found",
+	description: ko
+		? "메뉴에서 다른 페이지로 이동해 주세요."
+		: "Use the navigation to find your way back.",
 };
 ---
 
 <PageLayout meta={meta}>
-	<h1 class="title mb-6">404 | Oops something went wrong</h1>
-	<p class="mb-8">Please use the navigation to find your way back</p>
+	{/* GitHub Pages serves the root 404.html even for missing Korean URLs. */}
+	<script is:inline data-astro-rerun>
+		if (location.pathname.startsWith("/ko/") && !/^\/ko\/404\/?$/.test(location.pathname)) {
+			location.replace("/ko/404/");
+		}
+	</script>
+	<h1 class="title mb-6">404 | {meta.title}</h1>
+	<p class="mb-8">{meta.description}</p>
 	<div class="my-4 grid justify-center">
 		<img
 			src="/lost.svg"
-			alt="The site's mascot fallen over in the corner of a room"
+			alt={
+				ko ? "방 한쪽에 쓰러진 마스코트" : "The site's mascot fallen over in the corner of a room"
+			}
 			width="224"
 			height="224"
 			loading="eager"

@@ -2,6 +2,7 @@
 import type { SiteMeta } from "@/data/types";
 import { siteConfig } from "@/site-config";
 import "../styles/global.css";
+import { getLang, languages, localize } from "@/utils/i18n";
 
 type Props = SiteMeta;
 
@@ -46,6 +47,18 @@ const socialImageURL = new URL(ogImage ? ogImage : "/social-card.jpg", Astro.url
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 <link rel="manifest" href="/manifest.webmanifest" />
 <link rel="canonical" href={canonicalURL} />
+{languages.map((lang) => (
+	<link
+		rel="alternate"
+		hreflang={lang}
+		href={new URL(localize(Astro.url.pathname, lang), Astro.site)}
+	/>
+))}
+<link
+	rel="alternate"
+	hreflang="x-default"
+	href={new URL(localize(Astro.url.pathname, "en"), Astro.site)}
+/>
 
 <!-- Primary Meta Tags -->
 <meta name="title" content={siteTitle} />
@@ -84,4 +97,9 @@ const socialImageURL = new URL(ogImage ? ogImage : "/social-card.jpg", Astro.url
 <link rel="sitemap" href="/sitemap-index.xml" />
 
 <!-- RSS auto-discovery -->
-<link rel="alternate" type="application/rss+xml" title={siteConfig.title} href="/rss.xml" />
+<link
+	rel="alternate"
+	type="application/rss+xml"
+	title={siteConfig.title}
+	href={localize("/rss.xml", getLang(Astro.url))}
+/>

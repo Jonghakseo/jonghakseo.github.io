@@ -6,25 +6,30 @@ import SocialList from "@/components/SocialList";
 import FormattedDate from "@/components/FormattedDate";
 import Panel from "@/components/Panel";
 import meImg from "@/assets/me.jpeg";
-import { getPosts, sortMDByDate, getMainPosts } from "@/utils";
+import { getLang, localize, tagLabel } from "@/utils/i18n";
+import { getLocalizedPosts, getPosts, sortMDByDate } from "@/utils/post";
+
+const lang = getLang(Astro.url);
+const ko = lang === "ko";
+const recentLabel = ko ? "최근 글" : "Recent posts";
 
 // One featured post plus four recent posts.
 const MAX_POSTS = 5;
 const allPosts = await getPosts();
-const mainPosts = getMainPosts(allPosts);
+const mainPosts = getLocalizedPosts(allPosts, lang);
 const [featured, ...recentPosts] = sortMDByDate(mainPosts).slice(0, MAX_POSTS);
 const featuredDate = featured
 	? (featured.data.updatedDate ?? featured.data.publishDate)
 	: undefined;
 ---
 
-<PageLayout meta={{ title: "Home" }}>
+<PageLayout meta={{ title: ko ? "홈" : "Home" }}>
 	<section>
 		<Panel glow class="hero-glass rounded-[32px]">
 			<div class="flex flex-col gap-5 px-6 py-7 sm:flex-row sm:items-center sm:gap-7 sm:px-10 sm:py-8">
 				<Image
 					src={meImg}
-					alt="Jonghak Seo's photo"
+					alt={ko ? "서종학 프로필 사진" : "Jonghak Seo's photo"}
 					loading="eager"
 					fetchpriority="high"
 					width={200}
@@ -32,15 +37,20 @@ const featuredDate = featured
 				/>
 				<div class="flex flex-1 flex-col gap-2">
 					<h1 class="text-2xl font-bold tracking-tight text-accent-2 sm:text-3xl">
-						Hi, I'm Jonghak Seo
+						{ko ? "안녕하세요, 서종학입니다" : "Hi, I'm Jonghak Seo"}
 					</h1>
 					<p class="leading-relaxed text-muted">
-						I build software, grow teams, and design systems that help people achieve more together.
+						{ko
+							? "소프트웨어를 만들고 팀을 키웁니다. 사람들이 함께 더 큰 성과를 낼 수 있도록 일하는 방식을 설계합니다."
+							: "I build software, grow teams, and design systems that help people achieve more together."}
 					</p>
 					<div class="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1">
 						<SocialList />
-						<a href="/about/" class="text-sm font-medium text-accent-2 hover:text-accent">
-							More about me →
+						<a
+							href={localize("/about/", lang)}
+							class="text-sm font-medium text-accent-2 hover:text-accent"
+						>
+							{ko ? "자기소개" : "More about me"} →
 						</a>
 					</div>
 				</div>
@@ -49,8 +59,8 @@ const featuredDate = featured
 	</section>
 
 	{featured && (
-		<section aria-label="Latest post" class="mt-12">
-			<h2 class="title mb-3 px-1 text-xl">Latest</h2>
+		<section aria-label={ko ? "최신 글" : "Latest post"} class="mt-12">
+			<h2 class="title mb-3 px-1 text-xl">{ko ? "최신 글" : "Latest"}</h2>
 			<Panel interactive class="post-card">
 				<article class="flex flex-col gap-3 px-6 py-6 sm:px-8 sm:py-7">
 					<FormattedDate
@@ -59,7 +69,8 @@ const featuredDate = featured
 					/>
 					<h3 class="text-xl leading-snug font-bold text-accent-2 sm:text-2xl">
 						<a
-							href={`/posts/${featured.slug}/`}
+							lang={featured.data.lang}
+							href={localize(`/posts/${featured.slug}/`, lang)}
 							class="post-card-link"
 							rel="prefetch"
 							draggable="false"
@@ -67,11 +78,13 @@ const featuredDate = featured
 							{featured.data.title}
 						</a>
 					</h3>
-					<p class="leading-relaxed text-muted">{featured.data.description}</p>
+					<p lang={featured.data.lang} class="leading-relaxed text-muted">
+						{featured.data.description}
+					</p>
 					{featured.data.tags.length > 0 && (
 						<ul class="flex flex-wrap gap-1.5">
 							{featured.data.tags.map((tag) => (
-								<li class="home-chip">#{tag}</li>
+								<li class="home-chip">#{tagLabel(tag, lang)}</li>
 							))}
 						</ul>
 					)}
@@ -80,11 +93,14 @@ const featuredDate = featured
 		</section>
 	)}
 
-	<section aria-label="Recent posts" class="mt-12">
+	<section aria-label={recentLabel} class="mt-12">
 		<div class="mb-3 flex items-baseline justify-between px-1">
-			<h2 class="title text-xl">Recent posts</h2>
-			<a href="/posts/" class="text-sm font-medium text-muted hover:text-accent-2">
-				View all →
+			<h2 class="title text-xl">{recentLabel}</h2>
+			<a
+				href={localize("/posts/", lang)}
+				class="text-sm font-medium text-muted hover:text-accent-2"
+			>
+				{ko ? "전체 보기" : "View all"} →
 			</a>
 		</div>
 		<ul class="grid gap-3 sm:grid-cols-2">

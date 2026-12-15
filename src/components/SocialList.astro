@@ -1,5 +1,8 @@
 ---
 import { Icon } from "astro-icon/components";
+import { getLang } from "@/utils/i18n";
+
+const ko = getLang(Astro.url) === "ko";
 
 /**
 	Uses https://github.com/natemoo-re/astro-icon#readme
@@ -8,7 +11,7 @@ import { Icon } from "astro-icon/components";
 const socialLinks = [
 	{
 		name: "mdi:github",
-		friendlyName: "Github",
+		friendlyName: "GitHub",
 		// Glyph sizes are tuned by eye: a circle reads smaller than a square of the same box.
 		size: "h-[1.375rem] w-[1.375rem]",
 		link: "https://github.com/Jonghakseo",
@@ -21,7 +24,7 @@ const socialLinks = [
 	},
 	{
 		name: "mdi:email",
-		friendlyName: "email",
+		friendlyName: ko ? "이메일" : "Email",
 		size: "h-[1.375rem] w-[1.375rem]",
 		link: "mailto:unqocn@gmail.com",
 	},
@@ -29,10 +32,10 @@ const socialLinks = [
 ---
 
 <div class="flex flex-wrap items-center gap-x-2">
-	<p class="text-sm leading-none text-muted">Find me on</p>
+	<p class="text-sm leading-none text-muted">{ko ? "연락처" : "Find me on"}</p>
 	<ul class="flex items-center">
 		{socialLinks.map(({ link, name, friendlyName, size }) => {
-			const isEmail = name.includes("email") || friendlyName.toLowerCase().includes("email");
+			const isEmail = link.startsWith("mailto:");
 			return (
 				<li class="flex">
 					<a

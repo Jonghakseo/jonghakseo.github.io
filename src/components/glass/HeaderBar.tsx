@@ -5,6 +5,7 @@ import { GlassButton } from "@/liquid-glass/glass-button";
 import { GlassLens } from "@/liquid-glass/glass-lens";
 import { MoonIcon, SearchIcon, SunIcon } from "./icons";
 import logoSvg from "@/assets/logo.svg?raw";
+import { localize, type Lang } from "@/utils/i18n";
 
 /** The site's mark, inline so its parts can move (see src/styles/logo.css). */
 const logo = logoSvg.replace(
@@ -13,14 +14,15 @@ const logo = logoSvg.replace(
 );
 
 interface Props {
+	lang: Lang;
 	links: Array<{ title: string; path: string }>;
 	/** The page the header was rendered for. */
 	path: string;
 }
 
 /** "Blog" stays lit on a post, "Home" only on the home page. */
-const section = (links: Props["links"], path: string) =>
-	links.find((link) => (link.path === "/" ? path === "/" : path.startsWith(link.path)))?.path ??
+const section = (links: Props["links"], path: string, home: string) =>
+	links.find((link) => (link.path === home ? path === home : path.startsWith(link.path)))?.path ??
 	null;
 
 const isDark = () => document.documentElement.classList.contains("dark");
@@ -39,13 +41,20 @@ const SAME_CLICK = 400;
  * travels as a lens. The header persists across view transitions, so the page it shows as current
  * is kept in step with the address here.
  */
-export default function HeaderBar({ links, path: rendered }: Props) {
+export default function HeaderBar({ lang, links, path: rendered }: Props) {
+	const ko = lang === "ko";
+	const otherLang = ko ? "en" : "ko";
+	const home = localize("/", lang);
+	const menuLabel = ko ? "주 메뉴" : "Main menu";
+	const themeLabel = ko
+		? { light: "라이트 모드로 전환", dark: "다크 모드로 전환" }
+		: { light: "Switch to light mode", dark: "Switch to dark mode" };
 	const [path, setPath] = useState(rendered);
 	const [dark, setDark] = useState(false);
 	// The tab just pressed, until its page is in: the lens leaves at the press, as a tab bar's does,
 	// and does not wait for the page to load.
 	const [chosen, setChosen] = useState<string | null>(null);
-	const current = chosen ?? section(links, path);
+	const current = chosen ?? section(links, path, home);
 	/** Whether the press now on the tab bar opens its link elsewhere. */
 	const elsewhere = useRef(false);
 	/** The tab a click last opened, and when. */
@@ -89,26 +98,26 @@ export default function HeaderBar({ links, path: rendered }: Props) {
 	}, []);
 
 	return (
-		<div className="flex items-center gap-2">
+		<div className="flex items-center gap-1 sm:gap-2">
 			{/* Each piece condenses about its own middle as the page scrolls (see "header-piece" in src/styles/motion.css). */}
-			<div className="header-piece flex">
+			<div className="header-piece hidden min-[400px]:flex">
 				<GlassButton
 					asChild
-					aria-label="Jonghak Seo — Home"
+					aria-label={ko ? "서종학 — 홈" : "Jonghak Seo — Home"}
 					className="logo-link !px-1.5 sm:!ps-2.5 sm:!pe-4 [&_svg]:!size-7"
 				>
-					<a href="/" aria-current={path === "/" ? "page" : undefined} draggable={false}>
+					<a href={home} aria-current={path === home ? "page" : undefined} draggable={false}>
 						<span className="contents" dangerouslySetInnerHTML={{ __html: logo }} />
 						<span className="hidden text-lg font-bold tracking-tight sm:inline">Jonghak Seo</span>
 					</a>
 				</GlassButton>
 			</div>
 
-			<nav aria-label="Main menu" className="header-piece flex">
+			<nav aria-label={menuLabel} className="header-piece flex">
 				{/* GlassTabs' own markup, with links for options: the lens finds them by their role. */}
 				<div
 					role="tablist"
-					aria-label="Main menu"
+					aria-label={menuLabel}
 					data-glass-host=""
 					className="header-nav relative isolate inline-flex items-center gap-1 rounded-full p-1"
 					onPointerDown={(event) => {
@@ -129,7 +138,7 @@ export default function HeaderBar({ links, path: rendered }: Props) {
 								onClick={(event) => open(event, link.path)}
 								// The ::before takes the press in the track's padding and in half the gap to the
 								// next tab: the whole bar is its tabs, with no dead strip around each.
-								className={`relative inline-flex h-8 cursor-pointer items-center justify-center rounded-full px-3.5 text-sm font-semibold whitespace-nowrap outline-none select-none before:absolute before:-inset-x-0.5 before:-inset-y-1 before:content-[''] first-of-type:before:-start-1 last-of-type:before:-end-1 focus-visible:ring-2 focus-visible:ring-[#3291FF] sm:px-4 ${
+								className={`relative inline-flex h-8 cursor-pointer items-center justify-center rounded-full px-1 text-sm font-semibold whitespace-nowrap outline-none select-none before:absolute before:-inset-x-0.5 before:-inset-y-1 before:content-[''] first-of-type:before:-start-1 last-of-type:before:-end-1 focus-visible:ring-2 focus-visible:ring-[#3291FF] min-[360px]:px-2 min-[440px]:px-3.5 sm:px-4 ${
 									selected
 										? "text-neutral-900 dark:text-white [[data-glass-traveling]_&]:text-neutral-500 dark:[[data-glass-traveling]_&]:text-neutral-400"
 										: "text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white"
@@ -149,12 +158,22 @@ export default function HeaderBar({ links, path: rendered }: Props) {
 				</div>
 			</nav>
 
-			<div className="ms-auto flex items-center gap-2">
+			<div className="ms-auto flex items-center gap-1 sm:gap-2">
+				<a
+					className="header-piece header-nav inline-flex size-10 items-center justify-center rounded-full text-sm font-semibold"
+					href={localize(path, otherLang)}
+					hrefLang={otherLang}
+					lang={otherLang}
+					aria-label={ko ? "English" : "한국어"}
+					data-astro-reload=""
+				>
+					{ko ? "EN" : "KO"}
+				</a>
 				<div className="header-piece flex">
 					<GlassButton
 						className="w-10 !px-0"
 						icon={<SearchIcon />}
-						aria-label="Search (press /)"
+						aria-label={ko ? "검색 (단축키 /)" : "Search (press /)"}
 						onClick={(event) => {
 							// The search sheet closes on a click outside it: this one must not reach it.
 							event.stopPropagation();
@@ -166,7 +185,7 @@ export default function HeaderBar({ links, path: rendered }: Props) {
 					<GlassButton
 						className="w-10 !px-0"
 						icon={dark ? <SunIcon /> : <MoonIcon />}
-						aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
+						aria-label={dark ? themeLabel.light : themeLabel.dark}
 						aria-pressed={dark}
 						onClick={() => {
 							// Handled by ThemeProvider.astro

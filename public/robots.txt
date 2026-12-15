@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
-Disallow: /translations/
 
 Sitemap: https://jonghakseo.github.io/sitemap-index.xml

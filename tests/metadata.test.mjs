@@ -71,12 +71,27 @@ Test article.
 		assert.fail(`Could not render ${path}\n${logs}`);
 	}
 
-	await t.test("non-article pages retain the site language", async () => {
-		assert.match(await render("/"), /<html lang="en-GB"/);
+	await t.test("English is the default; Korean links stay under /ko/", async () => {
+		assert.match(await render("/"), /<html lang="en"/);
+		const ko = await render("/ko/");
+		assert.match(ko, /<html lang="ko"/);
+		assert.match(ko, /href="\/ko\/about\/"/);
+		assert.match(ko, /href="\/ko\/rss.xml"/);
+	});
+	await t.test("a translation has its own HTML at the same article slug", async () => {
+		const path = "/posts/metaprogramming/";
+		const en = await render(path);
+		const ko = await render(`/ko${path}`);
+		assert.match(en, /<h1 lang="en"[^>]*>\s*Metaprogramming\s*<\/h1>/);
+		assert.match(ko, /<h1 lang="ko"[^>]*>\s*메타프로그래밍\s*<\/h1>/);
+		assert.match(en, /<a [^>]*href="\/ko\/posts\/metaprogramming\/"[^>]*data-astro-reload/);
+		assert.match(ko, /<a [^>]*href="\/posts\/metaprogramming\/"[^>]*data-astro-reload/);
+		assert.match(ko, /id="post-content"\s+lang="ko"/);
 	});
 	for (const [index, lang] of ["ko", "en"].entries()) {
 		await t.test(`${lang} article metadata`, async () => {
-			const html = await render(`/posts/${basename(fixtures[index]).toLowerCase()}/`);
+			const prefix = lang === "ko" ? "/ko" : "";
+			const html = await render(`${prefix}/posts/${basename(fixtures[index]).toLowerCase()}/`);
 			assert.match(html, new RegExp(`<html lang="${lang}"`));
 			assert.match(
 				html,

@@ -9,8 +9,8 @@ translationQuality: "draft"
 
 Continuing from the previous two parts, I want to talk about the third task we undertook to improve web vitals.
 
-- [Part 1 - Dynamic i18n Loading](/translations/web-vitals-improvement-1-en)
-- [Part 2 - Removing SSG, Switching to SSR](/translations/web-vitals-improvement-2-en)
+- [Part 1 - Dynamic i18n Loading](/posts/web-vitals-improvement-1/)
+- [Part 2 - Removing SSG, Switching to SSR](/posts/web-vitals-improvement-2/)
 
 ## 3. Applying SWR
 

@@ -8,7 +8,7 @@ export const siteConfig: SiteConfig = {
 	// Meta property used as the default description meta property
 	description: "Jonghak Seo's blog",
 	// HTML lang property, found in src/layouts/Base.astro L:18
-	lang: "en-GB",
+	lang: "en",
 	// Meta property, found in src/components/BaseHead.astro L:42
 	ogLocale: "en_GB",
 	// Date.prototype.toLocaleDateString() parameters, found in src/utils/date.ts.

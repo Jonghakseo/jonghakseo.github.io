@@ -1,0 +1,73 @@
+---
+import type { Page, GetStaticPaths } from "astro";
+import type { CollectionEntry } from "astro:content";
+import PageLayout from "@/layouts/Base";
+import PostPreview from "@/components/blog/PostPreview";
+import Pagination from "@/components/Paginator";
+import { getPosts, getUniqueTags, sortMDByDate, getLocalizedPosts } from "@/utils";
+import { getLang, languages, localeParams, localize, tagLabel } from "@/utils/i18n";
+
+export const getStaticPaths: GetStaticPaths = async ({ paginate }) => {
+	const allPosts = await getPosts();
+	return languages.flatMap((lang) => {
+		const allPostsByDate = sortMDByDate(getLocalizedPosts(allPosts, lang));
+		const uniqueTags = getUniqueTags(allPostsByDate);
+
+		return uniqueTags.flatMap((tag) => {
+			const filterPosts = allPostsByDate.filter((post) => post.data.tags.includes(tag));
+			return paginate(filterPosts, {
+				params: { ...localeParams(lang), tag },
+				pageSize: 10,
+			});
+		});
+	});
+};
+
+interface Props {
+	page: Page<CollectionEntry<"post">>;
+}
+
+const { page } = Astro.props;
+const lang = getLang(Astro.url);
+const tag = tagLabel(String(Astro.params.tag), lang);
+const ko = lang === "ko";
+const meta = {
+	title: ko ? `태그: ${tag}` : `Tag: ${tag}`,
+	description: ko ? `${tag} 태그가 달린 글 모음` : `View all posts with the tag - ${tag}`,
+};
+
+const paginationProps = {
+	...(page.url.prev && {
+		prevUrl: {
+			url: page.url.prev,
+			text: ko ? "← 이전 글" : "← Previous posts",
+		},
+	}),
+	...(page.url.next && {
+		nextUrl: {
+			url: page.url.next,
+			text: ko ? "다음 글 →" : "Next posts →",
+		},
+	}),
+};
+---
+
+<PageLayout meta={meta}>
+	<h1 class="title mb-6 flex items-center px-1 text-3xl font-bold tracking-tight">
+		<a href={localize("/tags/", lang)} class="text-accent sm:hover:underline">
+			{ko ? "태그" : "Tags"}
+		</a>
+		<span class="ms-2 me-3">→</span>
+		<span class="text-xl">#{tag}</span>
+	</h1>
+	<section aria-label={ko ? "글 목록" : "Blog post list"}>
+		<ul class="flex flex-col gap-3 text-start">
+			{page.data.map((p) => (
+				<li>
+					<PostPreview post={p} as="h2" withDesc />
+				</li>
+			))}
+		</ul>
+		<Pagination {...paginationProps} />
+	</section>
+</PageLayout>

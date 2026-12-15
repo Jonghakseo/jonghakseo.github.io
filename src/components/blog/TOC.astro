@@ -1,26 +1,28 @@
 ---
 import type { MarkdownHeading } from "astro";
 
+import { getLang } from "@/utils/i18n";
 import { generateToc } from "@/utils";
 import TOCHeading from "./TOCHeading.astro";
 import Panel from "../Panel.astro";
 
 interface Props {
 	headings: Array<MarkdownHeading>;
+	contentLang: string;
 }
 
-const { headings } = Astro.props;
+const { headings, contentLang } = Astro.props;
 
 const toc = generateToc(headings);
 ---
 
 <aside
-	aria-label="Table of Contents"
+	aria-label={getLang(Astro.url) === "ko" ? "목차" : "Table of contents"}
 	class="toc sticky top-28 order-2 hidden max-h-[calc(100vh-8rem)] w-60 shrink-0 lg:block"
 >
 	<Panel class="rounded-3xl">
 		<div class="max-h-[calc(100vh-8rem)] overflow-y-auto px-5 py-5">
-			<ul>
+			<ul lang={contentLang}>
 				{toc.map((heading) => (
 					<TOCHeading heading={heading} />
 				))}

@@ -1,3 +1,7 @@
+---
+import { getLang } from "@/utils/i18n";
+---
+
 <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:start-1 focus:top-1.5">
-	skip to content
+	{getLang(Astro.url) === "ko" ? "본문으로 건너뛰기" : "Skip to content"}
 </a>

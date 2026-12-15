@@ -7,7 +7,7 @@ lang: "en"
 translationQuality: "draft"
 ---
 
-Continuing from [Part 1](/translations/web-vitals-improvement-1-en), I want to talk about the next task we undertook to improve web vitals.
+Continuing from [Part 1](/posts/web-vitals-improvement-1/), I want to talk about the next task we undertook to improve web vitals.
 
 ## 2. Removing SSG, Switching to SSR
 

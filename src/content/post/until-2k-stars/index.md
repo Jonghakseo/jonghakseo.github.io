@@ -3,6 +3,7 @@ title: "Open source to 2K stars."
 publishDate: "2024-08-17"
 description: "What I've learned from reaching 2000 Stars on GitHub."
 tags: ["open-source"]
+translationSlug: "until-2k-stars-ko"
 ---
 
 If you have already arrived here through that repository, you might be aware that I am maintaining an [open-source boilerplate](https://github.com/Jonghakseo/chrome-extension-boilerplate-react-vite) designed to facilitate the development of Chrome extensions.

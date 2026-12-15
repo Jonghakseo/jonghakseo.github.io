@@ -1,0 +1,41 @@
+---
+import PageLayout from "@/layouts/Base";
+import { getPosts, getUniqueTagsWithCount, getLocalizedPosts } from "@/utils";
+import { getLang, languages, localeParams, localize, tagLabel } from "@/utils/i18n";
+
+export const getStaticPaths = () => languages.map((lang) => ({ params: localeParams(lang) }));
+const lang = getLang(Astro.url);
+const ko = lang === "ko";
+
+const allPosts = await getPosts();
+const mainPosts = getLocalizedPosts(allPosts, lang);
+const allTags = getUniqueTagsWithCount(mainPosts);
+
+const meta = {
+	title: ko ? "전체 태그" : "All Tags",
+	description: ko
+		? "블로그에서 다룬 주제 목록입니다."
+		: "A list of all the topics I've written about in my posts",
+};
+---
+
+<PageLayout meta={meta}>
+	<h1 class="title mb-6 px-1 text-3xl font-bold tracking-tight">{ko ? "태그" : "Tags"}</h1>
+	<ul class="flex flex-wrap gap-2.5">
+		{allTags.map(([tag, val]) => (
+			<li>
+				<a
+					class="glass-chip gap-2 px-3.5 py-1.5"
+					href={localize(`/tags/${tag}/`, lang)}
+					title={ko ? `${tag} 글 보기` : `View posts with the tag: ${tagLabel(tag, lang)}`}
+					rel="prefetch"
+				>
+					<span>&#35;{tagLabel(tag, lang)}</span>
+					<span class="text-xs text-muted">
+						{ko ? `글 ${val}개` : `${val} ${val === 1 ? "Post" : "Posts"}`}
+					</span>
+				</a>
+			</li>
+		))}
+	</ul>
+</PageLayout>

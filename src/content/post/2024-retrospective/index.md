@@ -4,6 +4,7 @@ description: "파트 리더, KR 초과달성, 오픈소스 성장, 영어공부�
 publishDate: "2025-02-02"
 tags: ["회고"]
 lang: "ko"
+translationSlug: "2024-retrospective-en"
 ---
 
 ![](./img1.jpg)
@@ -50,7 +51,7 @@ lang: "ko"
 
 Stars 2K를 달성하여 8월에 블로그 포스팅을 올렸는데 곧 3K가 될 것 같다.
 
-[https://jonghakseo.github.io/posts/until-2k-stars/](https://jonghakseo.github.io/posts/until-2k-stars/)
+[https://jonghakseo.github.io/posts/until-2k-stars/](/ko/posts/until-2k-stars/)
 
 ![](./img5.png)
 

@@ -9,8 +9,8 @@ translationSlug: "web-vitals-improvement-3-en"
 
 지난 2편의 글에 이어서 웹 바이탈 개선을 위해 했던 세 번째 작업에 대해 이야기해보려고 한다.
 
-- [1편 - 다국어 동적 로드](/posts/web-vitals-improvement-1)
-- [2편 - SSG 제거, SSR 전환](/posts/web-vitals-improvement-2)
+- [1편 - 다국어 동적 로드](/ko/posts/web-vitals-improvement-1/)
+- [2편 - SSG 제거, SSR 전환](/ko/posts/web-vitals-improvement-2/)
 
 ## 3. SWR 적용
 

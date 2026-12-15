@@ -4,6 +4,7 @@ description: "AI Platform 구축, 개발팀 리드, 프로덕트 엔지니어로
 publishDate: "2026-03-01"
 tags: ["회고"]
 lang: "ko"
+translationSlug: "2025-retrospective-en"
 ---
 
 오랜만에 글을 쓰려고 블로그에 들어오니 세 번째로 최신글이 '사내 AI 챗봇 서비스 구축하기'이고, 네 번째 최신글은 2024년 회고글이라니, 내가 한동안 글을 안 쓰긴 했구나 싶다.

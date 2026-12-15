@@ -2,22 +2,31 @@
 // Heavy inspiration taken from Astro Starlight -> https://github.com/withastro/starlight/blob/main/packages/starlight/components/Search.astro
 
 import "@pagefind/default-ui/css/ui.css";
+import { getLang } from "@/utils/i18n";
+
+// Pagefind picks its translations and index from <html lang>.
+const ko = getLang(Astro.url) === "ko";
 ---
 
 <site-search id="search">
 	<dialog
-		aria-label="search"
+		aria-label={ko ? "검색" : "Search"}
 		class="search-dialog h-full max-h-full w-full max-w-full text-textColor sm:mx-auto sm:mt-24 sm:mb-auto sm:h-max sm:max-h-[calc(100%-10rem)] sm:min-h-[15rem] sm:w-5/6 sm:max-w-[48rem] sm:rounded-[28px]"
 	>
 		<div class="dialog-frame flex flex-col gap-4 p-6 pt-12 sm:pt-6">
 			<button data-close-modal class="glass-chip ms-auto cursor-pointer px-4 py-1.5 font-semibold">
-				Close
+				{ko ? "닫기" : "Close"}
 			</button>
 			{import.meta.env.DEV ? (
 				<div class="mx-auto text-center">
 					<p>
-						Search is only available in production builds. <br />
-						Try building and previewing the site to test it out locally.
+						{ko
+							? "검색은 프로덕션 빌드에서만 사용할 수 있습니다."
+							: "Search is only available in production builds."}{" "}
+						<br />
+						{ko
+							? "로컬에서 검색하려면 빌드 후 미리보기를 실행하세요."
+							: "Try building and previewing the site to test it out locally."}
 					</p>
 				</div>
 			) : (

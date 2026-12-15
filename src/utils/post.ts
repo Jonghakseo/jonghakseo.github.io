@@ -1,4 +1,5 @@
 import { getCollection, type CollectionEntry } from "astro:content";
+import type { Lang } from "./i18n";
 
 /**
  * Every post, in the order of their folders. Astro 5 hands a collection back in no promised order,
@@ -40,20 +41,27 @@ export function getUniqueTagsWithCount(
 	].sort((a, b) => b[1] - a[1]);
 }
 
-/**
- * Get the set of slugs that are translations (referenced by another post's translationSlug).
- * These should be excluded from main post listings, RSS, sitemap, etc.
- */
-export function getTranslationSlugs(posts: Array<CollectionEntry<"post">>): Set<string> {
-	return new Set(posts.filter((p) => p.data.translationSlug).map((p) => p.data.translationSlug!));
-}
-
-/**
- * Filter out translation-only posts, returning only "main" posts.
- */
-export function getMainPosts(
-	posts: Array<CollectionEntry<"post">>,
-): Array<CollectionEntry<"post">> {
-	const translationSlugs = getTranslationSlugs(posts);
-	return posts.filter((p) => !translationSlugs.has(p.slug));
+/** A pair shares its URL, dates and tags, but renders the selected file and its social card. */
+export function getLocalizedPosts(posts: CollectionEntry<"post">[], lang: Lang) {
+	const bySlug = new Map(posts.map((post) => [post.slug, post]));
+	const translations = new Set(posts.map((post) => post.data.translationSlug));
+	return posts
+		.filter((post) => !translations.has(post.slug))
+		.map((original) => {
+			const { translationSlug, tags, publishDate, updatedDate } = original.data;
+			if (original.data.lang === lang || !translationSlug) return original;
+			const translation = bySlug.get(translationSlug);
+			if (!translation) throw new Error(`Missing translation: ${translationSlug}`);
+			return {
+				...translation,
+				slug: original.slug,
+				data: {
+					...translation.data,
+					tags,
+					publishDate,
+					updatedDate,
+					ogImage: translation.data.ogImage ?? `/og-image/${translation.slug}.png`,
+				},
+			};
+		});
 }

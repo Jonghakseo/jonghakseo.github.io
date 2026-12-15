@@ -2,19 +2,17 @@
 import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
 import PostLayout from "@/layouts/BlogPost";
 import Comments from "@/components/Comments";
-import { getPosts, getTranslationSlugs } from "@/utils";
+import { getPosts, getLocalizedPosts } from "@/utils";
+import { languages, localeParams } from "@/utils/i18n";
 
 export const getStaticPaths = (async () => {
 	const blogEntries = await getPosts();
-	const translationSlugs = getTranslationSlugs(blogEntries);
-
-	// Only generate pages for main posts (exclude translation-only posts)
-	const mainEntries = blogEntries.filter((e) => !translationSlugs.has(e.slug));
-
-	return mainEntries.map((entry) => ({
-		params: { slug: entry.slug },
-		props: { entry },
-	}));
+	return languages.flatMap((lang) =>
+		getLocalizedPosts(blogEntries, lang).map((entry) => ({
+			params: { ...localeParams(lang), slug: entry.slug },
+			props: { entry },
+		})),
+	);
 }) satisfies GetStaticPaths;
 
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;

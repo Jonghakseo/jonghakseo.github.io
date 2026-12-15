@@ -4,14 +4,19 @@ import type { CollectionEntry } from "astro:content";
 import PageLayout from "@/layouts/Base";
 import PostPreview from "@/components/blog/PostPreview";
 import Pagination from "@/components/Paginator";
-import { getPosts, getUniqueTags, sortMDByDate, getMainPosts } from "@/utils";
+import { getPosts, getUniqueTags, sortMDByDate, getLocalizedPosts } from "@/utils";
+import { getLang, languages, localeParams, localize, tagLabel } from "@/utils/i18n";
 
 export const getStaticPaths = (async ({ paginate }) => {
 	const allPosts = await getPosts();
-	const mainPosts = getMainPosts(allPosts);
-	const allPostsByDate = sortMDByDate(mainPosts);
-	const uniqueTags = getUniqueTags(mainPosts);
-	return paginate(allPostsByDate, { props: { uniqueTags }, pageSize: 10 });
+	return languages.flatMap((lang) => {
+		const posts = sortMDByDate(getLocalizedPosts(allPosts, lang));
+		return paginate(posts, {
+			params: localeParams(lang),
+			props: { uniqueTags: getUniqueTags(posts) },
+			pageSize: 10,
+		});
+	});
 }) satisfies GetStaticPaths;
 
 interface Props {
@@ -21,31 +26,35 @@ interface Props {
 
 const { page, uniqueTags } = Astro.props;
 
+const lang = getLang(Astro.url);
+const ko = lang === "ko";
 const meta = {
-	title: "Posts",
-	description: "Ready my collection of posts and the things that interest me",
+	title: ko ? "글 목록" : "Posts",
+	description: ko
+		? "관심 있는 주제에 대해 쓴 글을 모았습니다."
+		: "A collection of posts about the things that interest me.",
 };
 
 const paginationProps = {
 	...(page.url.prev && {
 		prevUrl: {
 			url: page.url.prev,
-			text: `← Previous Posts`,
+			text: ko ? "← 이전 글" : "← Previous Posts",
 		},
 	}),
 	...(page.url.next && {
 		nextUrl: {
 			url: page.url.next,
-			text: `Next Posts →`,
+			text: ko ? "다음 글 →" : "Next Posts →",
 		},
 	}),
 };
 ---
 
 <PageLayout meta={meta}>
-	<h1 class="title mb-6 px-1 text-3xl font-bold tracking-tight">Posts</h1>
+	<h1 class="title mb-6 px-1 text-3xl font-bold tracking-tight">{meta.title}</h1>
 	<div class="grid gap-y-16 sm:grid-cols-[3fr_1fr] sm:gap-x-8">
-		<section aria-label="Blog post list">
+		<section aria-label={ko ? "글 목록" : "Blog post list"}>
 			<ul class="flex flex-col gap-3 text-start">
 				{page.data.map((p) => (
 					<li>
@@ -74,17 +83,19 @@ const paginationProps = {
 						<path d="M17.573 18.407l2.834 -2.834a2.025 2.025 0 0 0 0 -2.864l-7.117 -7.116" />
 						<path d="M6 9h-.01" />
 					</svg>
-					Tags
+					{ko ? "태그" : "Tags"}
 				</h2>
 				<ul class="flex flex-wrap gap-2">
 					{uniqueTags.map((tag) => (
 						<li>
 							<a
 								class="glass-chip px-3 py-1"
-								href={`/tags/${tag}/`}
-								aria-label={`View all posts with the tag: ${tag}`}
+								href={localize(`/tags/${tag}/`, lang)}
+								aria-label={
+									ko ? `${tag} 글 보기` : `View all posts with the tag: ${tagLabel(tag, lang)}`
+								}
 							>
-								{tag}
+								{tagLabel(tag, lang)}
 							</a>
 						</li>
 					))}
@@ -92,10 +103,10 @@ const paginationProps = {
 				<span class="mt-4 block sm:text-end">
 					<a
 						class="text-sm font-medium text-muted hover:text-accent-2"
-						href="/tags/"
-						aria-label="View all blog categories"
+						href={localize("/tags/", lang)}
+						aria-label={ko ? "모든 태그 보기" : "View all blog categories"}
 					>
-						View all →
+						{ko ? "전체 보기 →" : "View all →"}
 					</a>
 				</span>
 			</aside>

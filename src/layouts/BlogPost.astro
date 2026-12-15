@@ -6,6 +6,7 @@ import BlogHero from "@/components/blog/Hero";
 import TOC from "@/components/blog/TOC";
 import Panel from "@/components/Panel";
 import ToTopButton from "@/glass/ToTopButton";
+import { getLang } from "@/utils/i18n";
 
 interface Props {
 	post: CollectionEntry<"post">;
@@ -13,17 +14,22 @@ interface Props {
 
 const { post } = Astro.props;
 const {
-	data: { title, description, ogImage, publishDate, updatedDate, lang, translationSlug },
+	data: {
+		title,
+		description,
+		ogImage,
+		publishDate,
+		updatedDate,
+		lang: contentLang,
+		translationQuality,
+	},
 	slug,
 } = post;
 const socialImage = ogImage ?? `/og-image/${slug}.png`;
 const articleDate = publishDate.toISOString();
 const articleModifiedDate = updatedDate?.toISOString();
-const ogLocale = lang === "ko" ? "ko_KR" : "en_GB";
+const lang = getLang(Astro.url);
 const { headings } = await post.render();
-
-const hasTranslation = !!translationSlug;
-const targetLang = lang === "ko" ? "en" : "ko";
 ---
 
 <script>
@@ -48,44 +54,54 @@ const targetLang = lang === "ko" ? "en" : "ko";
 	document.addEventListener("astro:page-load", watchHeading);
 </script>
 
-<script>
-	import "../scripts/translation-toggle";
-</script>
-
 <BaseLayout
 	meta={{
 		title,
 		description,
 		articleDate,
 		articleModifiedDate,
-		lang,
-		ogLocale,
 		ogImage: socialImage,
 	}}
 >
+	{/* Shared links from the former in-article language switch. */}
+	<script is:inline data-astro-rerun>
+		{
+			const url = new URL(location.href);
+			if (url.pathname.startsWith("/posts/") && url.searchParams.get("lang") === "ko") {
+				url.pathname = `/ko${url.pathname}`;
+				url.searchParams.delete("lang");
+				location.replace(url.href);
+			}
+		}
+	</script>
 	<div class="gap-x-8 lg:flex lg:items-start">
-		{!!headings.length && <TOC headings={headings} />}
+		{!!headings.length && <TOC headings={headings} contentLang={contentLang} />}
 		<article class="min-w-0 grow break-words" data-pagefind-body>
 			<Panel class="article-glass rounded-[32px]">
 				<div class="mx-auto max-w-[50rem] px-5 py-8 sm:px-10 sm:py-12">
 					<div id="blog-hero">
 						<BlogHero content={post} />
 					</div>
-					{hasTranslation && (
-						<div class="mt-6 flex justify-end">
-							<button
-								id="lang-toggle-btn"
-								data-target-lang={targetLang}
-								data-current-lang={lang}
-								data-translation-slug={translationSlug}
-								class="glass-chip px-4 py-1.5 font-medium"
-							>
-								{targetLang === "ko" ? "🇰🇷 한국어로 보기" : "🇺🇸 Read in English"}
-							</button>
-						</div>
+					{contentLang !== lang && (
+						<p class="mt-6 text-sm text-muted" data-pagefind-ignore>
+							{lang === "ko"
+								? "이 글은 영어로만 제공됩니다."
+								: "This post is available only in Korean."}
+						</p>
+					)}
+					{translationQuality === "draft" && (
+						<p
+							class="mt-6 rounded-lg border border-yellow-400 bg-yellow-50 px-4 py-3 text-sm text-yellow-800 dark:border-yellow-600 dark:bg-yellow-900/20 dark:text-yellow-200"
+							data-pagefind-ignore
+						>
+							{lang === "ko"
+								? "AI가 번역한 초안입니다. 기술 용어나 표현이 부정확할 수 있습니다."
+								: "This AI translation is awaiting review. Technical terms or phrasing may be inaccurate."}
+						</p>
 					)}
 					<div
 						id="post-content"
+						lang={contentLang}
 						class="prose-m prose mt-10 max-w-none prose-cactus prose-headings:font-semibold prose-headings:text-accent-2 prose-headings:before:absolute prose-headings:before:-ms-4 prose-headings:before:text-accent prose-headings:before:content-['#'] prose-th:before:content-none"
 					>
 						<slot />
@@ -100,6 +116,6 @@ const targetLang = lang === "ko" ? "en" : "ko";
 		class="to-top fixed end-4 bottom-6 z-40 sm:end-8 sm:bottom-8"
 		data-show="false"
 	>
-		<ToTopButton client:idle />
+		<ToTopButton client:idle label={lang === "ko" ? "맨 위로" : "Back to top"} />
 	</div>
 </BaseLayout>

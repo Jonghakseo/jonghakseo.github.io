@@ -1,6 +1,7 @@
 ---
 import { Image } from "astro:assets";
 import type { CollectionEntry } from "astro:content";
+import { getLang, localize, tagLabel } from "@/utils/i18n";
 import FormattedDate from "../FormattedDate.astro";
 
 interface Props {
@@ -11,7 +12,9 @@ const {
 	content: { data, render },
 } = Astro.props;
 
+const lang = getLang(Astro.url);
 const { remarkPluginFrontmatter } = await render();
+const minutesRead: string = remarkPluginFrontmatter.minutesRead;
 
 const dateTimeOptions: Intl.DateTimeFormatOptions = {
 	month: "long",
@@ -23,21 +26,24 @@ const dateTimeOptions: Intl.DateTimeFormatOptions = {
 		<Image
 			src={data.coverImage.src}
 			alt={data.coverImage.alt}
+			lang={data.lang}
 			class="h-full w-full object-cover"
 			loading="eager"
 			fetchpriority="high"
 		/>
 	</div>
 )}
-<h1 class="title mb-3 sm:mb-1">{data.title}</h1>
+<h1 lang={data.lang} class="title mb-3 sm:mb-1">
+	{data.title}
+</h1>
 <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
 	<p class="font-semibold">
 		<FormattedDate date={data.publishDate} dateTimeOptions={dateTimeOptions} /> /{" "}
-		{remarkPluginFrontmatter.minutesRead}
+		{lang === "ko" ? minutesRead.replace(" min read", "분 읽기") : minutesRead}
 	</p>
 	{data.updatedDate && (
 		<span class="rounded-lg bg-quote/10 p-1 text-quote">
-			Last Updated:
+			{lang === "ko" ? "최종 수정:" : "Last updated:"}
 			<FormattedDate class="ms-1" date={data.updatedDate} dateTimeOptions={dateTimeOptions} />
 		</span>
 	)}
@@ -65,11 +71,15 @@ const dateTimeOptions: Intl.DateTimeFormatOptions = {
 			<>
 				<a
 					class="cactus-link inline-block before:content-['#']"
-					aria-label={`View more blogs with the tag ${tag}`}
-					href={`/tags/${tag}/`}
+					aria-label={
+						lang === "ko"
+							? `${tag} 태그 글 더 보기`
+							: `View more posts tagged ${tagLabel(tag, lang)}`
+					}
+					href={localize(`/tags/${tag}/`, lang)}
 					data-pagefind-filter="tag"
 				>
-					{tag}
+					{tagLabel(tag, lang)}
 				</a>
 				{i < data.tags.length - 1 && ", "}
 			</>

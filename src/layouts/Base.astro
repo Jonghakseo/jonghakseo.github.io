@@ -8,19 +8,21 @@ import Footer from "@/components/layout/Footer";
 import SkipLink from "@/components/SkipLink";
 import { siteConfig } from "@/site-config";
 
+import { getLang } from "@/utils/i18n";
+
 interface Props {
 	meta: SiteMeta;
 }
 
+const lang = getLang(Astro.url);
 const {
 	meta: {
 		title,
-		description = siteConfig.description,
+		description = lang === "ko" ? "서종학의 블로그" : siteConfig.description,
 		ogImage,
 		articleDate,
 		articleModifiedDate,
-		lang = siteConfig.lang,
-		ogLocale = siteConfig.ogLocale,
+		ogLocale = lang === "ko" ? "ko_KR" : siteConfig.ogLocale,
 	},
 } = Astro.props;
 ---

@@ -4,6 +4,7 @@ publishDate: "2026-12-11"
 description: "TED-AI가 닥쳐올 2027년을 지켜보며 적는 개인의 무력한 소회"
 tags: ["ai"]
 lang: "ko"
+translationSlug: "ai-timeline-2027-en"
 ---
 
 

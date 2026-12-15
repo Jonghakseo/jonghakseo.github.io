@@ -29,15 +29,7 @@ export default defineConfig({
 			wrap: true,
 		},
 	},
-	integrations: [
-		mdx({}),
-		react(),
-		sitemap({
-			filter: (page) => !page.includes("/translations/"),
-		}),
-		icon(),
-		fontSubset(),
-	],
+	integrations: [mdx({}), react(), sitemap(), icon(), fontSubset()],
 	vite: {
 		plugins: [tailwindcss(), rawFonts([".ttf", ".woff"])],
 		optimizeDeps: {

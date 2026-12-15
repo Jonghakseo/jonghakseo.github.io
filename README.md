@@ -35,10 +35,10 @@ Liquid Glass UI는 npm 패키지가 아니라 파일을 복사해 쓰는 키트�
 
 ```
 src/
-├── pages/          # 라우트 (index, about, posts, tags, translations, rss.xml, og-image)
+├── pages/          # 라우트 (index, about, posts, tags, ko, rss.xml, og-image)
 ├── layouts/        # Base, BlogPost 레이아웃
 ├── components/     # 공통 UI, blog 전용, glass(유리 아일랜드), liquid-glass(키트 원본)
-├── scripts/        # 클라이언트 스크립트 (모션, 언어 토글)
+├── scripts/        # 클라이언트 스크립트 (모션, 배경)
 ├── styles/         # global.css(진입점)와 주제별 스타일
 ├── content/post/   # 블로그 글 (디렉터리명 = slug)
 ├── data/           # 타입, About 페이지 내용
@@ -65,18 +65,18 @@ public/             # 정적 자산 (favicon, fonts, resume 등)
 | `coverImage`           | `{ src, alt }`                                       |
 | `ogImage`              | 생략하면 Satori로 자동 생성                          |
 | `lang`                 | `ko` \| `en` (기본 `en`)                             |
-| `translationSlug`      | 번역본 slug. 지정 시 본문 상단에 언어 토글 노출      |
+| `translationSlug`      | 같은 글의 다른 언어 버전을 연결하는 slug             |
 | `translationQuality`   | `draft` \| `reviewed` \| `final`                     |
 
 ### 번역본
 
-번역본은 별도 글로 노출되지 않고 원문 페이지의 언어 토글로 전환됩니다.
+영어가 기본(`/`)이고 한국어는 `/ko/`입니다. 헤더에서 같은 페이지의 언어를 바꿉니다. 글 주소는 원문의 slug를 공유합니다(예: `/posts/my-post/`, `/ko/posts/my-post/`).
 
 - `pnpm new-post my-post --translate`가 번역본(`my-post-en`, 원문이 영어면 `-ko`)을 만들고 원문에 `translationSlug`를 적음
 - 원문(예: `my-post`)에 `translationSlug: "my-post-en"`을 지정
 - 번역본(`my-post-en`)은 원문과 다른 `lang`과 `translationQuality`를 지정하고 `translationSlug`는 비워둠(`pnpm guard`가 검사)
-- 번역본은 목록·RSS·사이트맵에서 제외되고 `/translations/<slug>/`로만 빌드됨
-- 글의 HTML 언어와 OG locale은 `lang`을 따름. 검색은 `--force-language en`으로 통합 인덱스를 생성해 현재 페이지 언어와 관계없이 모든 원문을 검색함
+- 홈·목록·태그·RSS는 해당 언어의 제목과 설명을 쓰며, 발행일·태그는 원문 기준. 번역이 없으면 원문과 언어 안내를 표시함
+- 두 버전 모두 사이트맵에 포함되고 Pagefind는 HTML 언어별로 검색 인덱스를 생성함
 
 ## Deploy
 

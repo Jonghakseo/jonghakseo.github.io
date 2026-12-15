@@ -1,13 +1,18 @@
 ---
 import Search from "../Search.astro";
 import HeaderBar from "../glass/HeaderBar";
-import { menuLinks } from "@/site-config";
+import { getLang } from "@/utils/i18n";
+import { getMenu } from "./menu";
 
-const url = new URL(Astro.request.url);
+const lang = getLang(Astro.url);
 ---
 
 {/* Pieces of Liquid Glass that float apart: see HeaderBar.tsx. It outlives page swaps. */}
-<header id="main-header" class="sticky top-3 z-40 mb-10 sm:top-4 sm:mb-16" transition:persist>
-	<HeaderBar client:load links={menuLinks} path={url.pathname} />
+<header
+	id="main-header"
+	class="sticky top-3 z-40 mb-10 sm:top-4 sm:mb-16"
+	transition:persist={`header-${lang}`}
+>
+	<HeaderBar client:load links={getMenu(lang)} lang={lang} path={Astro.url.pathname} />
 	<Search />
 </header>

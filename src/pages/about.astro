@@ -6,24 +6,29 @@ import meImg from "@/assets/me.jpeg";
 import Panel from "@/components/Panel";
 import SocialList from "@/components/SocialList";
 import { Icon } from "astro-icon/components";
-import { experience, openSource, selectedWork } from "@/data/about";
+import { getAbout } from "@/data/about";
+import { getLang } from "@/utils/i18n";
 
+const lang = getLang(Astro.url);
+const ko = lang === "ko";
+const { introduction, experience, selectedWork, openSource } = getAbout(lang);
 const meta = {
-	title: "About",
-	description:
-		"I'm Jonghak Seo, a software engineer and engineering manager in Seoul. I build software, grow teams, and design systems that help people achieve more together.",
+	title: ko ? "소개" : "About",
+	description: ko
+		? "서울에서 일하는 소프트웨어 엔지니어이자 엔지니어링 매니저 서종학입니다. 소프트웨어를 만들고 팀을 키우며, 사람들이 함께 더 큰 성과를 낼 수 있도록 일하는 방식을 설계합니다."
+		: "I'm Jonghak Seo, a software engineer and engineering manager in Seoul. I build software, grow teams, and design systems that help people achieve more together.",
 };
 ---
 
 <PageLayout meta={meta}>
-	<h1 class="sr-only">About</h1>
+	<h1 class="sr-only">{meta.title}</h1>
 
 	<!-- Profile -->
 	<Panel class="rounded-[32px]">
 		<div class="flex flex-col items-center gap-6 px-6 py-8 text-center sm:flex-row sm:items-center sm:gap-8 sm:px-10 sm:text-start">
 			<Image
 				src={meImg}
-				alt="Jonghak Seo's photo"
+				alt={ko ? "서종학 프로필 사진" : "Jonghak Seo's photo"}
 				loading="eager"
 				fetchpriority="high"
 				width={240}
@@ -31,23 +36,28 @@ const meta = {
 			/>
 			<div class="flex flex-1 flex-col gap-3">
 				<div>
-					<p class="text-2xl font-bold tracking-tight text-accent-2 sm:text-3xl">Jonghak Seo</p>
+					<p class="text-2xl font-bold tracking-tight text-accent-2 sm:text-3xl">
+						{ko ? "서종학" : "Jonghak Seo"}
+					</p>
 					<p class="mt-1 text-sm font-medium text-muted">
-						Software Engineer &amp; Engineering Manager · Seoul
+						{ko
+							? "소프트웨어 엔지니어 · 엔지니어링 매니저 · 서울"
+							: "Software Engineer & Engineering Manager · Seoul"}
 					</p>
 				</div>
 				<div class="flex justify-center sm:justify-start">
 					<div class="resume-group">
 						<span class="flex items-center gap-1.5 ps-3.5 pe-2.5 text-muted">
 							<Icon name="mdi:file-document-outline" class="h-4 w-4" aria-hidden="true" />
-							Resume
+							{ko ? "이력서" : "Resume"}
 						</span>
 						<a
 							href="/resume/jonghakseo-resume-en.pdf"
 							target="_blank"
 							rel="noopener noreferrer"
 							class="resume-link"
-							aria-label="Resume in English (PDF)"
+							hreflang="en"
+							aria-label={ko ? "영문 이력서 (PDF)" : "Resume in English (PDF)"}
 						>
 							EN
 						</a>
@@ -56,10 +66,10 @@ const meta = {
 							target="_blank"
 							rel="noopener noreferrer"
 							class="resume-link"
-							lang="ko"
-							aria-label="이력서 한국어 (PDF)"
+							hreflang="ko"
+							aria-label={ko ? "국문 이력서 (PDF)" : "Resume in Korean (PDF)"}
 						>
-							한국어
+							<span lang="ko">한국어</span>
 						</a>
 					</div>
 				</div>
@@ -72,41 +82,19 @@ const meta = {
 
 	<!-- Introduction -->
 	<section class="mt-10">
-		<h2 class="title mb-3 px-1 text-xl">Introduction</h2>
+		<h2 class="title mb-3 px-1 text-xl">{ko ? "자기소개" : "Introduction"}</h2>
 		<Panel>
 			<div class="flex flex-col gap-3 px-6 py-6 leading-relaxed sm:px-10 sm:py-8">
-				<p>Hi, I'm Jonghak Seo (Jong).</p>
-				<p>I'm a software engineer and engineering manager based in Seoul.</p>
-				<p>
-					I started my career building products. Over time, I became equally interested in building
-					the environments in which great products are made.
-				</p>
-				<p>
-					At Creatrip, I grew from a frontend engineer into an engineering manager, working across
-					engineering, product, and business teams. I built internal AI platforms, helped reshape
-					engineering roles, and turned repetitive work into tools and systems that others could use
-					independently.
-				</p>
-				<p>
-					I enjoy finding bottlenecks and figuring out where a small change can make a lasting
-					difference. Sometimes that means writing code. Sometimes it means teaching, changing a
-					process, or rethinking how a team works.
-				</p>
-				<p>
-					These days, I'm particularly interested in how AI changes the way people and organizations
-					work.
-				</p>
-				<p>
-					Ultimately, I want to build teams and systems that work well even when I'm not in the
-					room.
-				</p>
+				{introduction.map((paragraph) => (
+					<p>{paragraph}</p>
+				))}
 			</div>
 		</Panel>
 	</section>
 
 	<!-- Experience -->
 	<section class="mt-10">
-		<h2 class="title mb-3 px-1 text-xl">Experience</h2>
+		<h2 class="title mb-3 px-1 text-xl">{ko ? "경력" : "Experience"}</h2>
 		<Panel>
 			<div class="flex flex-col gap-8 px-6 py-6 sm:px-10 sm:py-8">
 				{experience.map(({ company, href, note, roles }) => (
@@ -147,7 +135,7 @@ const meta = {
 
 	<!-- Selected Work -->
 	<section class="mt-10">
-		<h2 class="title mb-3 px-1 text-xl">Selected Work</h2>
+		<h2 class="title mb-3 px-1 text-xl">{ko ? "주요 프로젝트" : "Selected Work"}</h2>
 		<ul class="grid gap-4 sm:grid-cols-2">
 			{selectedWork.map(({ title, badge, desc }) => (
 				<li class="flex">
@@ -165,7 +153,9 @@ const meta = {
 
 	<!-- Open Source -->
 	<section class="mt-10">
-		<h2 class="title mb-3 px-1 text-xl">Open Source & Side Projects</h2>
+		<h2 class="title mb-3 px-1 text-xl">
+			{ko ? "오픈 소스와 개인 프로젝트" : "Open Source & Side Projects"}
+		</h2>
 		<ul class="grid gap-4 sm:grid-cols-2">
 			{openSource.map(({ title, href, badge, desc }) => (
 				<li class="flex">
