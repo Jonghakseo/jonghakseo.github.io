@@ -6,30 +6,30 @@ export function getAbout(lang: Lang) {
 	const frontendEngineer = text("Frontend Engineer", "프론트엔드 엔지니어");
 
 	const introduction = [
-		text("Hi, I'm Jonghak Seo (Jong).", "안녕하세요. 서종학(Jong)입니다."),
+		text("Hi, I'm Jonghak Seo (Jong).", "안녕하세요. 서종학입니다."),
 		text(
 			"I'm a software engineer and engineering manager based in Seoul.",
-			"서울에서 소프트웨어 엔지니어이자 엔지니어링 매니저로 일합니다.",
+			"서울에서 개발자이자 엔지니어링 매니저로 일해 왔습니다.",
 		),
 		text(
 			"I started my career building products. Over time, I became equally interested in building the environments in which great products are made.",
-			"제품을 만드는 일로 커리어를 시작했습니다. 시간이 흐르면서 좋은 제품을 만들 수 있는 환경을 가꾸는 일에도 그만큼 관심이 생겼습니다.",
+			"처음엔 제가 맡은 기능을 어떻게 하면 더 잘 만들 수 있을지가 가장 큰 관심사였습니다. 그러다 점점 팀이 일하는 방식에도 눈이 가기 시작했습니다.",
 		),
 		text(
 			"At Creatrip, I grew from a frontend engineer into an engineering manager, working across engineering, product, and business teams. I built internal AI platforms, helped reshape engineering roles, and turned repetitive work into tools and systems that others could use independently.",
-			"크리에이트립에서 프론트엔드 엔지니어로 시작해 엔지니어링 매니저가 되기까지 개발팀, 프로덕트팀, 사업팀과 함께 일했습니다. 사내 AI 플랫폼을 만들고 엔지니어의 역할을 재정의하는 데 참여했습니다. 반복되는 업무는 동료들이 직접 처리할 수 있도록 도구와 시스템으로 만들었습니다.",
+			"크리에이트립에서는 프론트엔드 개발자로 시작해 나중엔 개발팀을 맡았습니다. 개발자 한 명이 기능 하나를 프론트엔드부터 백엔드까지 맡을 수 있도록 팀원들과 함께 일하는 방식을 바꿨습니다. 사업팀 동료들이 매번 개발팀에 부탁하지 않고도 필요한 일을 직접 처리할 수 있도록 사내 AI 플랫폼도 만들었습니다.",
 		),
 		text(
 			"I enjoy finding bottlenecks and figuring out where a small change can make a lasting difference. Sometimes that means writing code. Sometimes it means teaching, changing a process, or rethinking how a team works.",
-			"일이 어디서 막히는지 살피고, 작은 변화로 오래가는 효과를 낼 방법을 찾는 걸 좋아합니다. 때로는 코드를 쓰고, 때로는 동료에게 아는 것을 나누거나 업무 절차를 바꾸고 팀이 일하는 방식 자체를 다시 생각합니다.",
+			"팀에서 같은 일을 반복하다 보면 ‘이거 한 번만 해도 되게 만들 수 없을까?’ 하는 생각이 듭니다. 그럴 때 필요한 도구를 직접 만드는 걸 좋아합니다. 때로는 동료에게 방법을 알려 주거나 일의 순서를 바꾸는 것만으로도 충분하고요.",
 		),
 		text(
 			"These days, I'm particularly interested in how AI changes the way people and organizations work.",
-			"요즘은 AI가 개인과 조직이 일하는 방식을 어떻게 바꾸는지에 특히 관심이 많습니다.",
+			"요즘은 AI를 쓰면서 저와 동료들이 일하는 방식이 어떻게 달라지는지에 관심이 많습니다.",
 		),
 		text(
 			"Ultimately, I want to build teams and systems that work well even when I'm not in the room.",
-			"궁극적으로는 제가 자리를 비워도 잘 돌아가는 팀과 시스템을 만들고 싶습니다.",
+			"제가 없어도 일이 잘 돌아가는 팀을 만드는 게 목표입니다.",
 		),
 	];
 
@@ -51,7 +51,7 @@ export function getAbout(lang: Lang) {
 					period: "2025.06 – 2025.12",
 					desc: text(
 						"Led hiring and onboarding, introduced AI-assisted code reviews, and prepared the team for a shift to product engineering.",
-						"채용과 온보딩을 이끌고 AI 코드 리뷰를 도입했습니다. 팀이 프로덕트 엔지니어링으로 전환할 수 있도록 준비했습니다.",
+						"채용과 신규 입사자 온보딩을 맡고, 코드 리뷰에 AI를 도입했습니다. 팀원들과 함께 프로덕트 엔지니어링을 도입할 준비도 했습니다.",
 					),
 				},
 				{
@@ -59,7 +59,7 @@ export function getAbout(lang: Lang) {
 					period: "2023.12 – 2025.06",
 					desc: text(
 						"Worked on frontend architecture, team productivity, performance, and developer experience improvements.",
-						"프론트엔드 아키텍처와 성능을 개선하고, 팀의 생산성과 개발자 경험을 높이는 일을 했습니다.",
+						"프론트엔드 구조를 다듬고 웹 성능을 개선했습니다. 팀원들이 개발하면서 겪는 불편을 줄이는 작업도 맡았습니다.",
 					),
 				},
 				{
@@ -67,7 +67,7 @@ export function getAbout(lang: Lang) {
 					period: "2021.12 – 2023.12",
 					desc: text(
 						"Built and improved user-facing reservation/purchase flows and internal admin experiences.",
-						"고객의 예약·구매 과정과 사내 관리 화면을 개발하고 개선했습니다.",
+						"고객이 예약하고 결제하는 화면과 사내 관리 도구를 만들고 다듬었습니다.",
 					),
 				},
 			],
@@ -109,7 +109,7 @@ export function getAbout(lang: Lang) {
 			badge: creatrip,
 			desc: text(
 				"Designed and built an internal AI workspace used across teams, integrating daily tools like Slack, Gmail, Calendar, GA4, Jira, Notion, and more through natural language workflows.",
-				"여러 팀이 Slack, Gmail, Calendar, GA4, Jira, Notion 등 업무 도구를 자연어로 함께 다룰 수 있는 사내 AI 워크스페이스를 설계하고 개발했습니다.",
+				"여러 팀이 함께 쓰는 사내 AI 플랫폼을 설계하고 개발했습니다. Slack, Gmail, Google Calendar, GA4, Jira, Notion을 연동해 채팅으로 필요한 작업을 요청할 수 있게 했습니다.",
 			),
 		},
 		{
@@ -117,7 +117,7 @@ export function getAbout(lang: Lang) {
 			badge: "RAG",
 			desc: text(
 				"Experimented with RAG-based review context and helped evolve team review workflows with AI support.",
-				"RAG로 코드 리뷰에 필요한 맥락을 찾아 제공하는 실험을 하고, 팀의 리뷰 과정에 AI를 도입했습니다.",
+				"팀의 코드 리뷰에 AI를 도입하면서, 리뷰에 참고할 자료를 RAG로 찾아 AI에 전달하는 방식을 실험했습니다.",
 			),
 		},
 		{
