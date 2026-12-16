@@ -14,6 +14,8 @@ interface Props {
 const { headings, contentLang } = Astro.props;
 
 const toc = generateToc(headings);
+// A lone section (often just References) doesn't need a sidebar.
+if (!toc.length || (toc.length === 1 && !toc[0]!.subheadings.length)) return null;
 ---
 
 <aside
