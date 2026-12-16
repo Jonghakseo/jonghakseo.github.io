@@ -44,7 +44,7 @@
 		"subset-font": "^2.10.0",
 		"tailwindcss": "^4.3.5",
 		"typescript": "^5.9.3",
-		"unist-util-visit": "^5.1.0"
+		"unist-util-visit": "^5.2.0"
 	},
 	"dependencies": {
 		"@astrojs/mdx": "^4.3.14",
