@@ -9,11 +9,11 @@ export function getAbout(lang: Lang) {
 		text("Hi, I'm Jonghak Seo (Jong).", "안녕하세요. 서종학입니다."),
 		text(
 			"I'm a software engineer and engineering manager based in Seoul.",
-			"서울에서 개발자이자 엔지니어링 매니저로 일해 왔습니다.",
+			"서울에서 개발자이자 엔지니어링 매니저로 일하고 있습니다.",
 		),
 		text(
 			"I started my career building products. Over time, I became equally interested in building the environments in which great products are made.",
-			"처음엔 제가 맡은 기능을 어떻게 하면 더 잘 만들 수 있을지가 가장 큰 관심사였습니다. 그러다 점점 팀이 일하는 방식에도 눈이 가기 시작했습니다.",
+			"제 커리어는 맡은 기능과 제품을 잘 만드는 것에서 시작했습니다. 그러다 점점 팀이 일하는 방식에도 눈이 가기 시작했습니다.",
 		),
 		text(
 			"At Creatrip, I grew from a frontend engineer into an engineering manager, working across engineering, product, and business teams. I built internal AI platforms, helped reshape engineering roles, and turned repetitive work into tools and systems that others could use independently.",
@@ -21,7 +21,7 @@ export function getAbout(lang: Lang) {
 		),
 		text(
 			"I enjoy finding bottlenecks and figuring out where a small change can make a lasting difference. Sometimes that means writing code. Sometimes it means teaching, changing a process, or rethinking how a team works.",
-			"팀에서 같은 일을 반복하다 보면 ‘이거 한 번만 해도 되게 만들 수 없을까?’ 하는 생각이 듭니다. 그럴 때 필요한 도구를 직접 만드는 걸 좋아합니다. 때로는 동료에게 방법을 알려 주거나 일의 순서를 바꾸는 것만으로도 충분하고요.",
+			"팀에서 같은 일을 반복하다 보면 ‘이거 한 번만 해도 되게 만들 수 없을까?’ 하는 생각이 듭니다. 그럴 때 필요한 도구를 직접 만드는 걸 좋아합니다. 때로는 동료에게 방법을 알려 주거나 일의 순서를 바꾸는 것도 선호합니다.",
 		),
 		text(
 			"These days, I'm particularly interested in how AI changes the way people and organizations work.",
