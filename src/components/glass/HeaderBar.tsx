@@ -37,7 +37,7 @@ const SAME_CLICK = 400;
 
 /**
  * The header, as iOS 26 lays a bar out: pieces of glass that float apart, not one bar across the
- * page. The logo and the two round buttons are glass buttons; the menu is a tab bar whose selection
+ * page. The logo and the three round buttons are glass buttons; the menu is a tab bar whose selection
  * travels as a lens. The header persists across view transitions, so the page it shows as current
  * is kept in step with the address here.
  */
@@ -159,16 +159,19 @@ export default function HeaderBar({ lang, links, path: rendered }: Props) {
 			</nav>
 
 			<div className="ms-auto flex items-center gap-1 sm:gap-2">
-				<a
-					className="header-piece header-nav inline-flex size-10 items-center justify-center rounded-full text-sm font-semibold"
-					href={localize(path, otherLang)}
-					hrefLang={otherLang}
-					lang={otherLang}
-					aria-label={ko ? "English" : "한국어"}
-					data-astro-reload=""
-				>
-					{ko ? "EN" : "KO"}
-				</a>
+				<div className="header-piece flex">
+					<GlassButton asChild className="w-10 !px-0" aria-label={ko ? "English" : "한국어"}>
+						<a
+							href={localize(path, otherLang)}
+							hrefLang={otherLang}
+							lang={otherLang}
+							data-astro-reload=""
+							draggable={false}
+						>
+							<span className="text-sm font-semibold">{ko ? "EN" : "KO"}</span>
+						</a>
+					</GlassButton>
+				</div>
 				<div className="header-piece flex">
 					<GlassButton
 						className="w-10 !px-0"

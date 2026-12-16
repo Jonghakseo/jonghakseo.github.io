@@ -4,7 +4,7 @@
 
 ## 유리가 있는 곳
 
-- 헤더(`src/components/glass/HeaderBar.tsx`): 한 줄 바가 아니라 떠 있는 유리 조각들이다. 로고와 원형 버튼 둘은 `GlassButton`, 메뉴는 `GlassLens`를 얹은 탭바.
+- 헤더(`src/components/glass/HeaderBar.tsx`): 한 줄 바가 아니라 떠 있는 유리 조각들이다. 로고와 원형 버튼 셋은 `GlassButton`, 메뉴는 `GlassLens`를 얹은 탭바.
 - 맨 위로 버튼(`src/components/glass/ToTopButton.tsx`): `material="tinted"`.
 - 패널(`src/components/Panel.astro`): 글 본문·카드·댓글. 키트는 유리를 컨트롤에만 쓰고 패널은 평범한 요소로 두라고 하므로, 키트의 `GlassCard`와 같은 모양을 CSS로 그린다(`src/styles/surfaces.css`의 "Panels"). hydrate가 필요 없다. `interactive`(눌림)와 `glow`(포인터 하이라이트)는 `src/scripts/motion/`이 처리한다.
 
@@ -18,7 +18,7 @@
 
 ## 비용
 
-뒤가 비치는(clear) 유리는 페이지가 스크롤되는 프레임마다 자기 아래의 DOM을 다시 그린다. 그래서 스크롤 중에도 화면에 남는 clear 유리는 헤더의 셋뿐이고, 맨 위로 버튼은 `material="tinted"`, 패널은 CSS다. clear 유리를 더 놓기 전에 느린 기기 기준(CPU 6배 감속)으로 스크롤 프레임 시간을 잰다.
+뒤가 비치는(clear) 유리는 페이지가 스크롤되는 프레임마다 자기 아래의 DOM을 다시 그린다. 그래서 스크롤 중에도 화면에 남는 clear 유리는 헤더의 넷뿐이고, 맨 위로 버튼은 `material="tinted"`, 패널은 CSS다. clear 유리를 더 놓기 전에 느린 기기 기준(CPU 6배 감속)으로 스크롤 프레임 시간을 잰다.
 
 ## 대체 모양
 

@@ -10,7 +10,7 @@
 
 키트는 `src/components/glass/`에서만 import한다(lint가 막는다).
 
-- `HeaderBar.tsx`: 로고와 원형 버튼 둘은 `GlassButton`, 메뉴는 `GlassLens`를 얹은 탭바
+- `HeaderBar.tsx`: 로고와 원형 버튼 셋은 `GlassButton`, 메뉴는 `GlassLens`를 얹은 탭바
 - `ToTopButton.tsx`: `GlassButton material="tinted"`
 
 ## API 요약
