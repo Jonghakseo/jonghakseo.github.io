@@ -4,6 +4,7 @@ description: "몰아치는 AI에 적응하고, 5년간 다닌 회사를 떠나 �
 publishDate: "2026-12-25"
 tags: ["회고"]
 lang: "ko"
+translationSlug: "2026-retrospective-en"
 ---
 
 한 해 한 해가 쏜살같이 지나간다.
