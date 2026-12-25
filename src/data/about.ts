@@ -132,6 +132,15 @@ export function getAbout(lang: Lang) {
 
 	const openSource = [
 		{
+			title: "Picky",
+			href: text("https://picky.day/", "https://picky.day/ko/"),
+			badge: "macOS",
+			desc: text(
+				"A Mac AI app for asking about what is on your screen. Ask by voice or text, read the answer next to what you need to click, and hand off longer work.",
+				"보고 있는 화면에서 바로 묻는 Mac AI 앱입니다. 말이나 글로 물으면 눌러야 할 곳 옆에서 답을 보여 주고, 시간이 걸리는 일은 따로 맡길 수 있습니다.",
+			),
+		},
+		{
 			title: "chrome-extension-boilerplate-react-vite",
 			href: "https://github.com/Jonghakseo/chrome-extension-boilerplate-react-vite",
 			badge: "★ 4.9k+",
